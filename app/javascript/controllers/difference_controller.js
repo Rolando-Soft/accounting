@@ -38,16 +38,25 @@ export default class extends Controller {
     const statementBalance = this.parseCurrency(this.inputTarget.value)
     const computedBalance = this.parseCurrency(this.computedTarget.textContent)
     const difference = statementBalance - computedBalance
-    this.outputTarget.textContent = this.formatCurrency(difference)
+    // A statement balance of exactly 0 is treated as "not entered yet" —
+    // the field starts at 0.00, so without this the Difference card would
+    // show red from the moment the page loads, before the user has done
+    // anything.
+    const statementEntered = statementBalance !== 0
+    const isZero = statementEntered && Math.abs(difference) < 0.005
+
+    this.outputTarget.textContent = statementEntered ? this.formatCurrency(difference) : "—"
 
     if (this.hasCardTarget) {
-      const isZero = Math.abs(difference) < 0.005
-      this.cardTarget.classList.toggle("bg-green-50", isZero)
-      this.cardTarget.classList.toggle("border-green-200", isZero)
-      this.cardTarget.classList.toggle("bg-red-50", !isZero)
-      this.cardTarget.classList.toggle("border-red-200", !isZero)
-      this.outputTarget.classList.toggle("text-green-700", isZero)
-      this.outputTarget.classList.toggle("text-red-700", !isZero)
+      this.cardTarget.classList.toggle("bg-green-50", statementEntered && isZero)
+      this.cardTarget.classList.toggle("border-green-200", statementEntered && isZero)
+      this.cardTarget.classList.toggle("bg-red-50", statementEntered && !isZero)
+      this.cardTarget.classList.toggle("border-red-200", statementEntered && !isZero)
+      this.cardTarget.classList.toggle("bg-gray-100", !statementEntered)
+      this.cardTarget.classList.toggle("border-transparent", !statementEntered)
+      this.outputTarget.classList.toggle("text-green-700", statementEntered && isZero)
+      this.outputTarget.classList.toggle("text-red-700", statementEntered && !isZero)
+      this.outputTarget.classList.toggle("text-gray-900", !statementEntered)
     }
 
     if (this.hasReconcileStatementTarget) {
@@ -55,14 +64,17 @@ export default class extends Controller {
     }
 
     if (this.hasReconcileButtonTarget) {
-      const isZero = Math.abs(difference) < 0.005
       this.reconcileButtonTarget.disabled = !isZero
       this.reconcileButtonTarget.title = isZero
         ? "Finalize all ticked entries in this view as reconciled"
         : "Difference must be $0.00 before you can reconcile"
       this.reconcileButtonTarget.classList.toggle("bg-green-600", isZero)
       this.reconcileButtonTarget.classList.toggle("hover:bg-green-700", isZero)
-      this.reconcileButtonTarget.classList.toggle("bg-gray-400", !isZero)
+      this.reconcileButtonTarget.classList.toggle("text-white", isZero)
+      this.reconcileButtonTarget.classList.toggle("border", !isZero)
+      this.reconcileButtonTarget.classList.toggle("border-gray-300", !isZero)
+      this.reconcileButtonTarget.classList.toggle("bg-white", !isZero)
+      this.reconcileButtonTarget.classList.toggle("text-gray-400", !isZero)
       this.reconcileButtonTarget.classList.toggle("cursor-not-allowed", !isZero)
     }
 

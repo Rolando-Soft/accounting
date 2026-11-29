@@ -81,11 +81,12 @@ class EntriesController < ApplicationController
       # their sum; Difference is how far Computed is from the statement's
       # own ending balance (drives toward $0 as you finish reconciling).
       # These always reflect the real, unfiltered account — like the
-      # status checkboxes below, the Project filter only narrows which
-      # rows are *listed*, so it never throws off reconciling against a
-      # real bank/card statement.
-      @ticked_entries = entries_in_view.select(&:cleared?)
-      @reconciled_balance = sum_signed(entries_in_view.select(&:reconciled?))
+      # status checkboxes, the View Filter and Project filter only narrow
+      # which rows are *listed* below, so they never throw off reconciling
+      # against a real bank/card statement (built from all_entries, not
+      # entries_in_view).
+      @ticked_entries = all_entries.select(&:cleared?)
+      @reconciled_balance = sum_signed(all_entries.select(&:reconciled?))
       @ticked_balance = sum_signed(@ticked_entries)
       @computed_balance = @reconciled_balance + @ticked_balance
       @difference = @statement_balance - @computed_balance

@@ -177,7 +177,7 @@ Above the entry table, five figures update live:
 | **Computed** | Reconciled + Ticked — what your statement balance *should* equal once you're done |
 | **Statement** | An editable field — type in the ending balance from your actual bank/card statement |
 | **Difference** | Statement − Computed. This must hit **$0.00** before you can reconcile |
-| **Working Balance** | The true running balance of every entry in view, reconciled or not |
+| **Working Balance** | The true running balance of every entry in the account, reconciled or not |
 
 ### 5.5 Ticking off entries
 

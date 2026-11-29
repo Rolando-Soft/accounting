@@ -3,7 +3,12 @@
 <p class="text-red-600 mb-4"><%= alert %></p>
 
 <div class="flex items-center justify-between mb-6">
-  <h1 class="text-2xl font-bold text-gray-900">Register</h1>
+  <h1 class="text-2xl font-bold text-gray-900">
+    Register
+    <% if @account %>
+      <span class="text-gray-400 font-normal"><%= @account.label_with_type %></span>
+    <% end %>
+  </h1>
 
   <% if @account %>
     <div data-controller="keyboard-shortcut" data-keyboard-shortcut-key-value="n"
@@ -60,21 +65,34 @@
 <% end %>
 
 <% if @account %>
-  <% difference_is_zero = @difference.round(2).zero? %>
-  <div class="flex flex-wrap items-center gap-4 mb-6" data-controller="difference">
-    <%= render "balance_tile", id: "reconciled-balance-stat", amount: @reconciled_balance, label: "Reconciled" %>
-    <%= render "balance_tile", id: "ticked-balance-stat", amount: @ticked_balance, label: "Ticked" %>
-    <%= render "balance_tile", id: "computed-balance-stat", amount: @computed_balance, label: "Computed", difference_target: "computed" %>
-    <div class="rounded-lg border bg-white border-gray-200 px-4 py-3">
-      <%= text_field_tag :statement_balance, number_with_precision(@statement_balance, precision: 2, delimiter: ","), size: 10,
-            class: "border-0 focus:outline-none focus:ring-2 focus:ring-blue-300 rounded px-1 -mx-1 w-28 text-xl font-bold text-right tabular-nums", form: "register-filters",
-            data: { "difference-target": "input", action: "input->difference#recompute blur->difference#reformatStatement" } %>
-      <div class="text-sm text-gray-600">Statement</div>
-    </div>
-    <%= render "balance_tile", id: "difference-stat", amount: @difference, label: "Difference",
-          difference_target: "output", card_target: "card", tone: (difference_is_zero ? :green : :red) %>
-    <%= render "balance_tile", id: "working-balance-stat", amount: @working_balance, label: "Working Balance" %>
-    <div class="flex items-center">
+  <% statement_entered = !@statement_balance.zero? %>
+  <% difference_is_zero = statement_entered && @difference.round(2).zero? %>
+  <% difference_tone = statement_entered ? (difference_is_zero ? :green : :red) : nil %>
+  <div class="rounded-lg border border-gray-200 bg-white p-4 mb-6" data-controller="difference">
+    <div class="flex flex-wrap items-end gap-3">
+      <div>
+        <label for="statement_balance" class="block text-gray-500 mb-2">Statement ending balance</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 text-xl">$</span>
+          <%= text_field_tag :statement_balance, number_with_precision(@statement_balance, precision: 2, delimiter: ","), size: 10,
+                placeholder: "0.00",
+                class: "border border-gray-300 rounded pl-7 pr-3 py-2 w-50 h-[42px] text-xl font-bold text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-300", form: "register-filters",
+                data: { "difference-target": "input", action: "input->difference#recompute blur->difference#reformatStatement" } %>
+        </div>
+      </div>
+
+      <div class="text-2xl text-gray-300 pb-2">&minus;</div>
+
+      <%= render "balance_tile", id: "computed-balance-stat", amount: @computed_balance, label: "Computed", difference_target: "computed" %>
+
+      <div class="text-2xl text-gray-300 pb-2">=</div>
+
+      <%= render "balance_tile", id: "difference-stat", amount: @difference, label: "Difference",
+            difference_target: "output", card_target: "card", tone: difference_tone,
+            display: (statement_entered ? nil : "—") %>
+
+      <div class="flex-1"></div>
+
       <%= form_with url: reconcile_entries_path, method: :post do |f| %>
         <%= hidden_field_tag :return_to, @return_to, id: "reconcile_return_to" %>
         <%= f.hidden_field :account_id, value: @account.id, id: "reconcile_account_id" %>
@@ -84,8 +102,16 @@
               disabled: !difference_is_zero,
               title: difference_is_zero ? "Finalize all ticked entries in this view as reconciled" : "Difference must be $0.00 before you can reconcile",
               data: { turbo_confirm: "Mark all ticked entries in this view as reconciled?", "difference-target": "reconcileButton" },
-              class: "px-4 py-2 rounded text-white #{difference_is_zero ? "bg-green-600 hover:bg-green-700" : "bg-gray-400 cursor-not-allowed"}" %>
+              class: "px-4 py-2 rounded h-[42px] #{difference_is_zero ? "bg-green-600 text-white hover:bg-green-700" : "border border-gray-300 bg-white text-gray-400 cursor-not-allowed"}" %>
       <% end %>
+    </div>
+
+    <p class="text-sm text-gray-500 mt-3">Enter your statement balance, then tick transactions until the difference is $0.00.</p>
+
+    <div class="flex flex-wrap items-center gap-3 mt-4">
+      <%= render "balance_tile", id: "reconciled-balance-stat", amount: @reconciled_balance, label: "Reconciled" %>
+      <%= render "balance_tile", id: "ticked-balance-stat", amount: @ticked_balance, label: "Ticked" %>
+      <%= render "balance_tile", id: "working-balance-stat", amount: @working_balance, label: "Working Balance" %>
     </div>
   </div>
 

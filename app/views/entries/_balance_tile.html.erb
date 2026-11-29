@@ -3,12 +3,13 @@
   card_classes, amount_classes = case tone
   when :green then ["bg-green-50 border-green-200", "text-green-700"]
   when :red then ["bg-red-50 border-red-200", "text-red-700"]
-  else ["bg-white border-gray-200", "text-gray-900"]
+  else ["bg-gray-100 border-transparent", "text-gray-900"]
   end
+  display_text = local_assigns[:display] || number_to_currency(amount)
 %>
-<%= tag.div id: id, class: "rounded-lg border px-4 py-3 #{card_classes}",
+<%= tag.div id: id, class: "rounded-lg border px-4 py-3 #{card_classes} #{local_assigns[:extra_class]}",
       data: (local_assigns[:card_target] ? { "difference-target": local_assigns[:card_target] } : {}) do %>
-  <%= tag.div number_to_currency(amount), class: "text-xl font-bold text-right tabular-nums #{amount_classes}",
+  <%= tag.div display_text, class: "text-xl font-bold text-left tabular-nums #{amount_classes}",
         data: (local_assigns[:difference_target] ? { "difference-target": local_assigns[:difference_target] } : {}) %>
   <div class="text-sm text-gray-600"><%= label %></div>
 <% end %>
