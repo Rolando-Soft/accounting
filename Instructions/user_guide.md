@@ -152,11 +152,11 @@ The **Entries** page is your check-register / bank-statement view: a running led
 
 ### 5.1 Choosing an account
 
-Use the account dropdown at the top to pick which register you're viewing. Only postable asset and liability accounts appear here.
+The account name next to the **Register** title is itself the account switcher — click it to search and pick which register you're viewing. Only postable asset and liability accounts appear here.
 
 ### 5.2 Filtering what you see
 
-- **Status checkboxes** — Unreconciled, Cleared, Reconciled. Uncheck any status to hide those entries from the list. These sit right beside the account dropdown.
+- **Status checkboxes** — Unreconciled, Cleared, Reconciled. Uncheck any status to hide those entries from the list.
 - **View Filter** — This month, Last month, Last 3 months, This year, Last year, or All dates.
 - **Project** — optional; narrows the list to just one project's entries on this account (see §3.3).
 

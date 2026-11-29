@@ -28,6 +28,7 @@ export default class extends Controller {
   syncInputFromSelect() {
     const selected = this.selectTarget.options[this.selectTarget.selectedIndex]
     this.inputTarget.value = selected && selected.value ? selected.text : ""
+    this.sizeToContent()
   }
 
   open() {
@@ -37,6 +38,21 @@ export default class extends Controller {
   search() {
     const query = this.inputTarget.value.trim()
     this.render(query ? this.options.filter((option) => this.fuzzyMatch(query, option.label)) : this.options)
+    this.sizeToContent()
+  }
+
+  // Resizes the input to fit its own text (or placeholder, while empty),
+  // measured with the input's real computed font. A plain fixed CSS width
+  // either clips a long account name or — when used as the register's
+  // title, where the box has no border at rest — leaves an odd gap before
+  // the dropdown caret for a short one.
+  sizeToContent() {
+    const canvas = this.measureCanvas || (this.measureCanvas = document.createElement("canvas"))
+    const context = canvas.getContext("2d")
+    const style = getComputedStyle(this.inputTarget)
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    const text = this.inputTarget.value || this.inputTarget.placeholder
+    this.inputTarget.style.width = `${Math.ceil(context.measureText(text).width) + 24}px`
   }
 
   selectTopMatch(event) {
@@ -57,6 +73,7 @@ export default class extends Controller {
     this.selectTarget.dispatchEvent(new Event("change", { bubbles: true }))
     this.inputTarget.value = label
     this.hide()
+    this.sizeToContent()
   }
 
   close() {

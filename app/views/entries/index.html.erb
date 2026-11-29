@@ -3,10 +3,20 @@
 <p class="text-red-600 mb-4"><%= alert %></p>
 
 <div class="flex items-center justify-between mb-6">
-  <h1 class="text-2xl font-bold text-gray-900">
+  <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
     Register
     <% if @account %>
-      <span class="text-gray-400 font-normal"><%= @account.label_with_type %></span>
+      <div class="relative inline-block text-base font-normal" data-controller="account-combobox">
+        <%= select_tag :account_id, options_from_collection_for_select(@accounts, :id, :label_with_type, @account.id),
+              class: "hidden", form: "register-filters",
+              onchange: "this.form.requestSubmit()", data: { "account-combobox-target": "select" } %>
+        <input type="text"
+              class="text-2xl font-normal text-gray-400 bg-transparent border border-transparent rounded pl-1 pr-5 -mx-1 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-gray-300" placeholder="Search account…" autocomplete="off"
+              data-account-combobox-target="input"
+              data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.enter->account-combobox#selectTopMatch keydown.escape->account-combobox#close" />
+        <span class="absolute inset-y-0 right-1 flex items-center text-2xl text-gray-400 pointer-events-none">&#9662;</span>
+        <ul class="hidden absolute z-10 bg-white border rounded shadow w-64 mt-1 max-h-60 overflow-auto" data-account-combobox-target="list"></ul>
+      </div>
     <% end %>
   </h1>
 
@@ -24,18 +34,6 @@
 
 <%= form_with url: entries_path, method: :get, id: "register-filters", class: "mb-6" do |form| %>
   <div class="flex flex-wrap items-end gap-6">
-    <div>
-      <%= form.label :account_id, "Account", class: "block text-gray-700 font-bold mb-1" %>
-      <div class="relative inline-block" data-controller="account-combobox">
-        <%= form.collection_select :account_id, @accounts, :id, :label_with_type, { selected: @account&.id }, class: "hidden",
-              onchange: "this.form.requestSubmit()", data: { "account-combobox-target": "select" } %>
-        <input type="text" class="border rounded px-3 py-2 w-56 h-[42px]" placeholder="Search account…" autocomplete="off"
-              data-account-combobox-target="input"
-              data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.enter->account-combobox#selectTopMatch keydown.escape->account-combobox#close" />
-        <ul class="hidden absolute z-10 bg-white border rounded shadow w-56 mt-1 max-h-60 overflow-auto" data-account-combobox-target="list"></ul>
-      </div>
-    </div>
-
     <div>
       <div class="block text-gray-700 font-bold mb-1">Status</div>
       <div class="flex gap-4 items-center border rounded px-3 py-2 h-[42px]">
