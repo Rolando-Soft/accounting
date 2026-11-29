@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "row", "debit", "credit", "lockedDebit", "lockedCredit",
-    "totalDebit", "totalCredit", "submit", "container", "template",
+    "totalDebit", "totalCredit", "totalDiff", "submit", "container", "template",
     "projectHeader", "projectLine"
   ]
 
@@ -47,8 +47,15 @@ export default class extends Controller {
     if (this.hasTotalDebitTarget) this.totalDebitTarget.textContent = this.formatAmount(totalDebit)
     if (this.hasTotalCreditTarget) this.totalCreditTarget.textContent = this.formatAmount(totalCredit)
 
+    const balanced = totalDebit > 0 && Math.abs(totalDebit - totalCredit) < 0.005
+
+    if (this.hasTotalDiffTarget) {
+      this.totalDiffTarget.textContent = this.formatAmount(totalDebit - totalCredit)
+      this.totalDiffTarget.classList.toggle("text-red-600", !balanced)
+      this.totalDiffTarget.classList.toggle("text-green-600", balanced)
+    }
+
     if (this.hasSubmitTarget) {
-      const balanced = totalDebit > 0 && Math.abs(totalDebit - totalCredit) < 0.005
       this.submitTarget.disabled = !balanced
     }
   }

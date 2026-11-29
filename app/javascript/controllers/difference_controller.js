@@ -20,7 +20,7 @@ import { Controller } from "@hotwired/stimulus"
 // "turbo:submit-end" listener was tried first but isn't reliably ordered
 // after the swap's DOM mutations, so don't reintroduce that approach.
 export default class extends Controller {
-  static targets = ["input", "output", "computed", "reconcileButton", "reconcileStatement"]
+  static targets = ["input", "output", "computed", "card", "reconcileButton", "reconcileStatement"]
 
   connect() {
     this.observer = new MutationObserver(() => this.recompute())
@@ -39,6 +39,16 @@ export default class extends Controller {
     const computedBalance = this.parseCurrency(this.computedTarget.textContent)
     const difference = statementBalance - computedBalance
     this.outputTarget.textContent = this.formatCurrency(difference)
+
+    if (this.hasCardTarget) {
+      const isZero = Math.abs(difference) < 0.005
+      this.cardTarget.classList.toggle("bg-green-50", isZero)
+      this.cardTarget.classList.toggle("border-green-200", isZero)
+      this.cardTarget.classList.toggle("bg-red-50", !isZero)
+      this.cardTarget.classList.toggle("border-red-200", !isZero)
+      this.outputTarget.classList.toggle("text-green-700", isZero)
+      this.outputTarget.classList.toggle("text-red-700", !isZero)
+    }
 
     if (this.hasReconcileStatementTarget) {
       this.reconcileStatementTarget.value = this.inputTarget.value

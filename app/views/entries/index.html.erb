@@ -2,14 +2,29 @@
 <p class="text-green-600 mb-4"><%= notice %></p>
 <p class="text-red-600 mb-4"><%= alert %></p>
 
-<%= form_with url: entries_path, method: :get, id: "register-filters", class: "mb-6 space-y-4" do |form| %>
-  <div class="flex flex-wrap items-center gap-6">
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-gray-900">Register</h1>
+
+  <% if @account %>
+    <div data-controller="keyboard-shortcut" data-keyboard-shortcut-key-value="n"
+          data-keyboard-shortcut-url-value="<%= new_journal_transaction_path(register_account_id: @account.id, return_to: @return_to) %>">
+      <%= link_to new_journal_transaction_path(register_account_id: @account.id, return_to: @return_to),
+            class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 inline-flex items-center gap-2" do %>
+        New transaction
+        <kbd class="text-xs font-normal text-blue-100 bg-white/10 border border-white/30 rounded px-1.5 py-0.5">n</kbd>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%= form_with url: entries_path, method: :get, id: "register-filters", class: "mb-6" do |form| %>
+  <div class="flex flex-wrap items-end gap-6">
     <div>
       <%= form.label :account_id, "Account", class: "block text-gray-700 font-bold mb-1" %>
       <div class="relative inline-block" data-controller="account-combobox">
         <%= form.collection_select :account_id, @accounts, :id, :label_with_type, { selected: @account&.id }, class: "hidden",
               onchange: "this.form.requestSubmit()", data: { "account-combobox-target": "select" } %>
-        <input type="text" class="border rounded px-3 py-2 w-56" placeholder="Search account…" autocomplete="off"
+        <input type="text" class="border rounded px-3 py-2 w-56 h-[42px]" placeholder="Search account…" autocomplete="off"
               data-account-combobox-target="input"
               data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.enter->account-combobox#selectTopMatch keydown.escape->account-combobox#close" />
         <ul class="hidden absolute z-10 bg-white border rounded shadow w-56 mt-1 max-h-60 overflow-auto" data-account-combobox-target="list"></ul>
@@ -17,8 +32,8 @@
     </div>
 
     <div>
-      <div class="block font-bold mb-1 invisible" aria-hidden="true">Status</div>
-      <div class="flex gap-4 h-[42px] items-center">
+      <div class="block text-gray-700 font-bold mb-1">Status</div>
+      <div class="flex gap-4 items-center border rounded px-3 py-2 h-[42px]">
         <% EntriesController::STATUSES.each do |status| %>
           <label class="flex items-center gap-1">
             <%= check_box_tag "statuses[]", status, @selected_statuses.include?(status), id: "status_#{status}", onchange: "this.form.requestSubmit()" %>
@@ -27,49 +42,39 @@
         <% end %>
       </div>
     </div>
-  </div>
-
-  <div class="flex flex-wrap items-center gap-6">
-    <% if @account %>
-      <div data-controller="keyboard-shortcut" data-keyboard-shortcut-key-value="n"
-            data-keyboard-shortcut-url-value="<%= new_journal_transaction_path(register_account_id: @account.id, return_to: @return_to) %>">
-        <%= link_to "New transaction (n)", new_journal_transaction_path(register_account_id: @account.id, return_to: @return_to), class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
-      </div>
-    <% end %>
 
     <div>
-      <%= form.label :view_filter, "View Filter", class: "font-bold mr-2" %>
+      <%= form.label :view_filter, "View Filter", class: "block text-gray-700 font-bold mb-1" %>
       <%= form.select :view_filter,
             [["This month", "this_month"], ["Last month", "last_month"], ["Last 3 months", "last_3_months"],
              ["This year", "this_year"], ["Last year", "last_year"], ["All dates", "all_dates"]],
-            { selected: @view_filter }, class: "border rounded px-2 py-1", onchange: "this.form.requestSubmit()" %>
+            { selected: @view_filter }, class: "border rounded px-3 py-2 h-[42px]", onchange: "this.form.requestSubmit()" %>
     </div>
 
     <div>
-      <%= form.label :project_id, "Project", class: "font-bold mr-2" %>
+      <%= form.label :project_id, "Project", class: "block text-gray-700 font-bold mb-1" %>
       <%= form.collection_select :project_id, @projects, :id, :label, { selected: @project&.id, include_blank: "All projects" },
-            class: "border rounded px-2 py-1", onchange: "this.form.requestSubmit()" %>
+            class: "border rounded px-3 py-2 h-[42px]", onchange: "this.form.requestSubmit()" %>
     </div>
   </div>
 <% end %>
 
 <% if @account %>
   <% difference_is_zero = @difference.round(2).zero? %>
-  <div class="flex flex-wrap items-end gap-10 mb-6" data-controller="difference">
+  <div class="flex flex-wrap items-center gap-4 mb-6" data-controller="difference">
     <%= render "balance_tile", id: "reconciled-balance-stat", amount: @reconciled_balance, label: "Reconciled" %>
     <%= render "balance_tile", id: "ticked-balance-stat", amount: @ticked_balance, label: "Ticked" %>
     <%= render "balance_tile", id: "computed-balance-stat", amount: @computed_balance, label: "Computed", difference_target: "computed" %>
-    <div>
-      <div class="text-xl font-bold">
-        <%= text_field_tag :statement_balance, number_with_precision(@statement_balance, precision: 2, delimiter: ","), size: 10,
-              class: "border rounded px-2 py-1 w-28", form: "register-filters",
-              data: { "difference-target": "input", action: "input->difference#recompute blur->difference#reformatStatement" } %>
-      </div>
+    <div class="rounded-lg border bg-white border-gray-200 px-4 py-3">
+      <%= text_field_tag :statement_balance, number_with_precision(@statement_balance, precision: 2, delimiter: ","), size: 10,
+            class: "border-0 focus:outline-none focus:ring-2 focus:ring-blue-300 rounded px-1 -mx-1 w-28 text-xl font-bold text-right tabular-nums", form: "register-filters",
+            data: { "difference-target": "input", action: "input->difference#recompute blur->difference#reformatStatement" } %>
       <div class="text-sm text-gray-600">Statement</div>
     </div>
-    <%= render "balance_tile", id: "difference-stat", amount: @difference, label: "Difference", difference_target: "output" %>
-    <div class="flex items-end gap-4">
-      <%= render "balance_tile", id: "working-balance-stat", amount: @working_balance, label: "Working Balance" %>
+    <%= render "balance_tile", id: "difference-stat", amount: @difference, label: "Difference",
+          difference_target: "output", card_target: "card", tone: (difference_is_zero ? :green : :red) %>
+    <%= render "balance_tile", id: "working-balance-stat", amount: @working_balance, label: "Working Balance" %>
+    <div class="flex items-center">
       <%= form_with url: reconcile_entries_path, method: :post do |f| %>
         <%= hidden_field_tag :return_to, @return_to, id: "reconcile_return_to" %>
         <%= f.hidden_field :account_id, value: @account.id, id: "reconcile_account_id" %>
@@ -87,17 +92,16 @@
   <table class="table-auto w-full">
     <thead>
       <tr>
-        <th class="border border-blue-300 px-3 py-2 whitespace-nowrap">Date</th>
-        <th class="border border-blue-300 px-3 py-2">Payee</th>
-        <th class="border border-blue-300 px-3 py-2">Account</th>
-        <th class="border border-blue-300 px-3 py-2">Description</th>
-        <th class="border border-blue-300 px-3 py-2">Note</th>
-        <th class="border border-blue-300 px-3 py-2">DB</th>
-        <th class="border border-blue-300 px-3 py-2">CR</th>
-        <th class="border border-blue-300 px-3 py-2">Status</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 whitespace-nowrap">Date</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2">Payee</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2">Account</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2">Description</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-right">DB</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-right">CR</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2">Status</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody class="divide-y divide-gray-200">
       <%= render partial: "entries/entry_row", collection: @entries, as: :entry %>
     </tbody>
   </table>

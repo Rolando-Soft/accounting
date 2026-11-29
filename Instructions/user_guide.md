@@ -164,7 +164,7 @@ Both the View Filter and Project only change which rows are *listed* — the bal
 
 ### 5.3 Reading the entry table
 
-Each row shows the transaction's own **Description**, plus a separate **Note** column — the *other* account's own note on that same transaction (matching what the **Account** column already shows), not a note on the account you're currently viewing. If a transaction splits across more than one other account, both the Account and Note columns list one line per leg. Long text in either column is truncated with "…" — hover it to see the full text.
+Each row's **Description** column combines the transaction's own Description with the *other* account's own note on that same transaction (matching what the **Account** column already shows), separated by "·" — not a note on the account you're currently viewing. If a transaction splits across more than one other account, the Account column lists one line per leg and each leg's note is appended in turn. Long text is truncated with "…" — hover it to see the full text.
 
 ### 5.4 The balance tiles
 

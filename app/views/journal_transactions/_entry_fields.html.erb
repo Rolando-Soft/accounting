@@ -18,7 +18,7 @@
     selectable_projects.compact!
   end
 %>
-<div class="grid grid-cols-[2fr_2fr_1.5fr_1fr_1fr_auto_auto] gap-2 items-center mb-2" data-journal-form-target="row">
+<div class="grid grid-cols-[2fr_2fr_1.5fr_1fr_1fr_2rem_2rem] gap-2 items-center mb-2" data-journal-form-target="row">
   <% if locked %>
     <%= entry_form.hidden_field :account_id %>
     <div class="border rounded px-3 py-2 bg-gray-100 text-gray-700"><%= entry.account&.name || "This account" %></div>
@@ -39,11 +39,11 @@
         class: "border rounded px-3 py-2 w-full", data: { "journal-form-target": "projectLine" } %>
 
   <%= entry_form.text_field :debit_amount, value: debit_value, readonly: locked,
-        class: "border rounded px-3 py-2 w-full #{"bg-gray-100 text-gray-700" if locked}",
+        class: "border rounded px-3 py-2 w-full text-right tabular-nums #{"bg-gray-100 text-gray-700" if locked}",
         data: { "journal-form-target": locked ? "lockedDebit" : "debit", action: locked ? nil : "input->journal-form#recompute blur->journal-form#reformat" } %>
 
   <%= entry_form.text_field :credit_amount, value: credit_value, readonly: locked,
-        class: "border rounded px-3 py-2 w-full #{"bg-gray-100 text-gray-700" if locked}",
+        class: "border rounded px-3 py-2 w-full text-right tabular-nums #{"bg-gray-100 text-gray-700" if locked}",
         data: { "journal-form-target": locked ? "lockedCredit" : "credit", action: locked ? nil : "input->journal-form#recompute blur->journal-form#reformat" } %>
 
   <label class="flex items-center justify-center" title="Mark reconciled">
