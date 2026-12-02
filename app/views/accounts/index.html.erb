@@ -33,16 +33,16 @@
   <table id="accounts" class="table-auto w-full mb-6">
     <thead>
       <tr>
-        <th class="border border-blue-300 px-3 py-2 text-left">Name</th>
-        <th class="border border-blue-300 px-3 py-2 text-left">Description</th>
-        <th class="border border-blue-300 px-3 py-2 text-left">Cash Flow Category</th>
-        <th class="border border-blue-300 px-3 py-2">Actions</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-left">Name</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-left">Description</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-left">Cash Flow Category</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-right">Actions</th>
       </tr>
     </thead>
     <% @accounts_by_type.each do |type, roots| %>
-      <tbody>
-        <tr class="bg-gray-100">
-          <th colspan="4" class="border border-blue-300 px-3 py-2 text-left"><%= Account::TYPE_LABELS[type] %></th>
+      <tbody class="divide-y divide-gray-200">
+        <tr class="sticky top-[41px] z-[5] bg-gray-100">
+          <th colspan="4" class="border-b border-gray-200 px-3 py-2 text-left"><%= Account::TYPE_LABELS[type] %></th>
         </tr>
         <% roots.each do |account| %>
           <%= render "account_node", account: account, depth: 0, flat: @search.present? %>
