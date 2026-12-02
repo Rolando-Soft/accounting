@@ -43,7 +43,7 @@ class EntriesController < ApplicationController
     if @account && @difference.round(2).zero?
       count = @ticked_entries.size
       @ticked_entries.each { |entry| entry.update!(reconciliation_status: :reconciled) }
-      redirect_to return_to, notice: "Reconciled #{count} #{"entry".pluralize(count)}."
+      redirect_to without_statement_balance(return_to), notice: "Reconciled #{count} #{"entry".pluralize(count)}."
     else
       redirect_to return_to, alert: "Difference must be $0.00 before you can reconcile."
     end
@@ -63,7 +63,7 @@ class EntriesController < ApplicationController
   # visible entries) from a params-like hash, so index and the
   # turbo_stream branch of update share one source of truth.
   def load_register(source_params)
-    @accounts = Account.where(account_type: REGISTER_ACCOUNT_TYPES).postable.ordered_by_type
+    @accounts = Account.where(account_type: REGISTER_ACCOUNT_TYPES).postable.ordered_by_cash_flow_category
     @account = @accounts.find_by(id: source_params[:account_id]) ||
       @accounts.find_by(id: session[:register_account_id]) ||
       @accounts.first
@@ -118,5 +118,22 @@ class EntriesController < ApplicationController
 
   def sum_signed(entries)
     entries.sum(&:signed_amount)
+  end
+
+  # Once a reconcile succeeds there are no more ticked entries left to
+  # match against that statement, so clear the ending balance on the way
+  # back — otherwise the leftover value still zeroes out the difference
+  # against the now-empty ticked set and the Reconcile button stays
+  # enabled even though there's nothing left to reconcile.
+  def without_statement_balance(return_to)
+    uri = URI.parse(return_to)
+    return return_to unless uri.query
+
+    query = Rack::Utils.parse_nested_query(uri.query)
+    query.delete("statement_balance")
+    uri.query = query.empty? ? nil : Rack::Utils.build_nested_query(query)
+    uri.to_s
+  rescue URI::InvalidURIError
+    return_to
   end
 end

@@ -25,6 +25,19 @@ class Account < ApplicationRecord
   # Expense, Equity), then by name — the order account pickers should use.
   scope :ordered_by_type, -> { order(:account_type, :name) }
 
+  # Grouped by cash flow category in this order (Cash, Investing, Financing,
+  # Operating), then by name — what the register's account switcher uses,
+  # since that picker only ever lists Assets/Liabilities and cash_flow_category
+  # is the more useful grouping there than account_type.
+  CASH_FLOW_CATEGORY_ORDER = %w[cash investing financing operating].freeze
+
+  scope :ordered_by_cash_flow_category, -> {
+    order_sql = CASH_FLOW_CATEGORY_ORDER.each_with_index
+      .map { |category, position| "WHEN #{cash_flow_categories[category]} THEN #{position}" }
+      .join(" ")
+    order(Arel.sql("CASE cash_flow_category #{order_sql} ELSE #{CASH_FLOW_CATEGORY_ORDER.size} END"), :name)
+  }
+
   # Leaf accounts only — a parent account can't itself hold entries (see
   # Entry#account_must_not_have_children), so transaction forms should only
   # offer accounts that are actually postable.
