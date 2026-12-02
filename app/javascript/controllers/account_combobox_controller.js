@@ -7,6 +7,11 @@ import { Controller } from "@hotwired/stimulus"
 // onchange behavior — only how the user picks a value changes.
 export default class extends Controller {
   static targets = ["select", "input", "list"]
+  // Opt-in: only the register's title-as-switcher usage wants the input
+  // sized to its own text. Elsewhere (e.g. a journal transaction line) the
+  // input fills a fixed grid column, and an inline style.width here would
+  // override that and break the row's alignment with its siblings.
+  static values = { autosize: Boolean }
 
   connect() {
     // The blank option (e.g. "All accounts", "None (top-level)") stays in
@@ -47,6 +52,8 @@ export default class extends Controller {
   // title, where the box has no border at rest — leaves an odd gap before
   // the dropdown caret for a short one.
   sizeToContent() {
+    if (!this.autosizeValue) return
+
     const canvas = this.measureCanvas || (this.measureCanvas = document.createElement("canvas"))
     const context = canvas.getContext("2d")
     const style = getComputedStyle(this.inputTarget)

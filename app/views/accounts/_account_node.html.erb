@@ -15,10 +15,14 @@
                       end %>
   <td class="border border-blue-300 px-3 py-2 text-center" data-action="click->row-link#ignore:stop">
     <% if blocked_reason %>
-      <span class="text-gray-400 font-bold px-2 cursor-not-allowed" title="<%= blocked_reason %>">x</span>
+      <span class="inline-flex items-center justify-center w-8 h-8 text-gray-300 cursor-not-allowed" title="<%= blocked_reason %>">
+        <%= render "shared/trash_icon" %>
+      </span>
     <% else %>
-      <%= button_to "x", account, method: :delete, form: { data: { turbo_confirm: "Are you sure?" } },
-            class: "text-red-600 hover:text-red-800 font-bold px-2 bg-transparent border-0 cursor-pointer" %>
+      <%= button_to account, method: :delete, form: { data: { turbo_confirm: "Are you sure?" } },
+            class: "inline-flex items-center justify-center w-8 h-8 text-gray-400 hover:text-red-600 focus:text-red-600 rounded transition-colors bg-transparent border-0 cursor-pointer" do %>
+        <%= render "shared/trash_icon" %>
+      <% end %>
     <% end %>
   </td>
 </tr>

@@ -1,9 +1,5 @@
 <% content_for :title, "New Journal" %>
 
-<h1>New Journal Entry</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">New Journal Entry</h1>
 
 <%= render "form", journal_transaction: @journal_transaction %>
-
-<br>
-
-<%= link_to "Back", @return_to.presence || journal_transactions_path, class: "text-blue-600 hover:underline" %>

@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "row", "debit", "credit", "lockedDebit", "lockedCredit",
-    "totalDebit", "totalCredit", "totalDiff", "submit", "container", "template",
+    "totalDebit", "totalCredit", "totalDiff", "totalDiffLabel", "submit", "container", "template",
     "projectHeader", "projectLine"
   ]
 
@@ -48,11 +48,22 @@ export default class extends Controller {
     if (this.hasTotalCreditTarget) this.totalCreditTarget.textContent = this.formatAmount(totalCredit)
 
     const balanced = totalDebit > 0 && Math.abs(totalDebit - totalCredit) < 0.005
+    // Nothing entered yet shouldn't read as an error — only flag red once
+    // the user has actually put in amounts that don't balance.
+    const empty = totalDebit === 0 && totalCredit === 0
 
     if (this.hasTotalDiffTarget) {
       this.totalDiffTarget.textContent = this.formatAmount(totalDebit - totalCredit)
-      this.totalDiffTarget.classList.toggle("text-red-600", !balanced)
-      this.totalDiffTarget.classList.toggle("text-green-600", balanced)
+      this.totalDiffTarget.classList.toggle("text-gray-400", empty)
+      this.totalDiffTarget.classList.toggle("text-red-600", !empty && !balanced)
+      this.totalDiffTarget.classList.toggle("text-green-600", !empty && balanced)
+    }
+
+    if (this.hasTotalDiffLabelTarget) {
+      this.totalDiffLabelTarget.textContent = empty ? "" : (balanced ? "Balanced" : "Out of balance")
+      this.totalDiffLabelTarget.classList.toggle("text-gray-400", empty)
+      this.totalDiffLabelTarget.classList.toggle("text-red-600", !empty && !balanced)
+      this.totalDiffLabelTarget.classList.toggle("text-green-600", !empty && balanced)
     }
 
     if (this.hasSubmitTarget) {

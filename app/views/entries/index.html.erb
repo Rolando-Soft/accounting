@@ -6,7 +6,7 @@
   <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
     Register
     <% if @account %>
-      <div class="relative inline-block text-base font-normal" data-controller="account-combobox">
+      <div class="relative inline-block text-base font-normal" data-controller="account-combobox" data-account-combobox-autosize-value="true">
         <%= select_tag :account_id, options_from_collection_for_select(@accounts, :id, :label_with_type, @account.id),
               class: "hidden", form: "register-filters",
               onchange: "this.form.requestSubmit()", data: { "account-combobox-target": "select" } %>
