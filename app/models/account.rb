@@ -40,8 +40,16 @@ class Account < ApplicationRecord
 
   # Leaf accounts only — a parent account can't itself hold entries (see
   # Entry#account_must_not_have_children), so transaction forms should only
-  # offer accounts that are actually postable.
-  scope :postable, -> { where.not(id: Account.where.not(parent_id: nil).select(:parent_id)) }
+  # offer accounts that are actually postable. Excludes both accounts that
+  # already have children and accounts flagged is_parent but not yet given
+  # any, so flagging an account as a parent removes it from entry forms
+  # immediately rather than only once a child exists.
+  scope :postable, -> { where(is_parent: false).where.not(id: Account.where.not(parent_id: nil).select(:parent_id)) }
+
+  # Accounts flagged as parents — the only accounts offered by the "Parent
+  # account" picker on the account form, so similarly-named leaf accounts
+  # never show up there by mistake.
+  scope :parents, -> { where(is_parent: true) }
 
   # The accounts the Cash Flow Statement treats as cash itself (vs. an asset
   # whose cash_flow_category tracks its own cash effect, e.g. investments or
@@ -105,6 +113,7 @@ class Account < ApplicationRecord
   validate :parent_must_have_same_account_type
   validate :parent_must_have_same_workspace
   validate :parent_cannot_create_cycle
+  validate :parent_must_be_flagged_as_parent
   validate :cash_category_only_for_asset_accounts
 
   private
@@ -141,6 +150,12 @@ class Account < ApplicationRecord
   def parent_must_have_same_workspace
     if parent && workspace_id.present? && parent.workspace_id != workspace_id
       errors.add(:parent, "must belong to the same workspace")
+    end
+  end
+
+  def parent_must_be_flagged_as_parent
+    if parent && !parent.is_parent?
+      errors.add(:parent, "must be flagged as a parent account")
     end
   end
 

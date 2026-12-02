@@ -89,6 +89,6 @@ class AccountsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def account_params
-      params.expect(account: [ :name, :account_type, :description, :cash_flow_category, :parent_id ])
+      params.expect(account: [ :name, :account_type, :description, :cash_flow_category, :parent_id, :is_parent ])
     end
 end

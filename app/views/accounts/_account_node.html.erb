@@ -5,6 +5,9 @@
     data-action="click->row-link#visit">
   <td class="px-3 py-2" style="padding-left: <%= 0.75 + depth * 1.5 %>rem;">
     <%= "↳ " if depth > 0 %><%= account.name %>
+    <% if account.is_parent? %>
+      <%= tag.span "Parent", class: "ml-1 inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600" %>
+    <% end %>
   </td>
   <td class="px-3 py-2"><%= account.description.presence || tag.span("—", class: "text-gray-400") %></td>
   <td class="px-3 py-2">

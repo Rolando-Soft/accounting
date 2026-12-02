@@ -45,7 +45,7 @@ class AccountTest < ActiveSupport::TestCase
   end
 
   test "valid with a parent account of the same type" do
-    parent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating)
+    parent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating, is_parent: true)
     child = Account.new(name: "Petty Cash", account_type: :asset, cash_flow_category: :operating, parent: parent)
     assert child.valid?
     assert_equal parent, child.parent
@@ -53,7 +53,7 @@ class AccountTest < ActiveSupport::TestCase
   end
 
   test "invalid with a parent account of a different type" do
-    parent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating)
+    parent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating, is_parent: true)
     child = Account.new(name: "Rent Expense", account_type: :expense, parent: parent)
     assert_not child.valid?
     assert_includes child.errors[:account_type], "must match the parent account's type (asset)"
@@ -67,8 +67,8 @@ class AccountTest < ActiveSupport::TestCase
   end
 
   test "invalid with a cycle of parents" do
-    grandparent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating)
-    parent = Account.create!(name: "Bank Accounts", account_type: :asset, parent: grandparent, cash_flow_category: :operating)
+    grandparent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating, is_parent: true)
+    parent = Account.create!(name: "Bank Accounts", account_type: :asset, parent: grandparent, cash_flow_category: :operating, is_parent: true)
     child = Account.create!(name: "Checking", account_type: :asset, parent: parent, cash_flow_category: :operating)
 
     grandparent.parent = child
@@ -77,7 +77,7 @@ class AccountTest < ActiveSupport::TestCase
   end
 
   test "cannot delete account with sub-accounts" do
-    parent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating)
+    parent = Account.create!(name: "All Assets", account_type: :asset, cash_flow_category: :operating, is_parent: true)
     Account.create!(name: "Petty Cash", account_type: :asset, parent: parent, cash_flow_category: :operating)
 
     parent.destroy
