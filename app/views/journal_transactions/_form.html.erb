@@ -30,13 +30,15 @@
   <div class="mb-8 grid grid-cols-[1fr_1fr_2fr] gap-4">
     <div>
       <%= form.label :date, class: "block text-sm font-medium text-gray-500 mb-2" %>
-      <%= form.date_field :date, class: "border rounded px-3 py-2 w-full", autofocus: journal_transaction.new_record? %>
+      <%= form.date_field :date, class: "border rounded px-3 py-2 w-full" %>
     </div>
 
     <div class="relative" data-controller="payee-autocomplete" data-payee-autocomplete-url-value="<%= payee_suggestions_journal_transactions_path %>">
       <%= form.label :payee, class: "block text-sm font-medium text-gray-500 mb-2" %>
       <%= form.text_field :payee, class: "border rounded px-3 py-2 w-full", autocomplete: "off",
-            data: { "payee-autocomplete-target": "input", action: "input->payee-autocomplete#search" } %>
+            autofocus: journal_transaction.new_record?,
+            data: { "payee-autocomplete-target": "input",
+              action: "input->payee-autocomplete#search keydown.down->payee-autocomplete#moveNext keydown.up->payee-autocomplete#movePrevious keydown.enter->payee-autocomplete#selectActive keydown.esc->payee-autocomplete#closeOnEscape" } %>
       <ul class="hidden absolute z-10 bg-white border rounded shadow w-full mt-1" data-payee-autocomplete-target="list"></ul>
     </div>
 
@@ -46,7 +48,7 @@
     </div>
   </div>
 
-  <div data-controller="journal-form">
+  <div data-controller="journal-form" data-action="keydown.esc@window->journal-form#cancel">
     <div class="flex items-end justify-between mb-2">
       <h3 class="text-lg font-bold">Entries</h3>
 
@@ -122,7 +124,8 @@
 
       <div class="flex items-center gap-4 ml-auto">
         <%= link_to "Cancel", @return_to.presence || journal_transactions_path,
-              class: "inline-flex items-center border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:bg-gray-50" %>
+              class: "inline-flex items-center border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:bg-gray-50",
+              data: { "journal-form-target": "cancelLink" } %>
 
         <%= form.submit "Submit Journal Entry", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed",
               data: { "journal-form-target": "submit", turbo_confirm: (has_reconciled_entries ? "This transaction includes a reconciled entry. Saving changes will affect previously reconciled balances. Continue?" : nil) } %>

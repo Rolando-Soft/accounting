@@ -13,7 +13,7 @@
         <input type="text"
               class="text-2xl font-normal text-gray-400 bg-transparent border border-transparent rounded pl-1 pr-5 -mx-1 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-gray-300" placeholder="Search account…" autocomplete="off"
               data-account-combobox-target="input"
-              data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.enter->account-combobox#selectTopMatch keydown.escape->account-combobox#close" />
+              data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.down->account-combobox#moveNext keydown.up->account-combobox#movePrevious keydown.enter->account-combobox#selectActive keydown.esc->account-combobox#closeOnEscape" />
         <span class="absolute inset-y-0 right-1 flex items-center text-2xl text-gray-400 pointer-events-none">&#9662;</span>
         <ul class="hidden absolute z-10 bg-white border rounded shadow w-64 mt-1 max-h-60 overflow-auto" data-account-combobox-target="list"></ul>
       </div>
@@ -72,7 +72,7 @@
         <label for="statement_balance" class="block text-gray-500 mb-2">Statement ending balance</label>
         <div class="relative">
           <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 text-xl">$</span>
-          <%= text_field_tag :statement_balance, number_with_precision(@statement_balance, precision: 2, delimiter: ","), size: 10,
+          <%= text_field_tag :statement_balance, (number_with_precision(@statement_balance, precision: 2, delimiter: ",") if statement_entered), size: 10,
                 placeholder: "0.00",
                 class: "border border-gray-300 rounded pl-7 pr-3 py-2 w-50 h-[42px] text-xl font-bold text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-300", form: "register-filters",
                 data: { "difference-target": "input", action: "input->difference#recompute blur->difference#reformatStatement" } %>

@@ -64,7 +64,10 @@ class EntriesController < ApplicationController
   # turbo_stream branch of update share one source of truth.
   def load_register(source_params)
     @accounts = Account.where(account_type: REGISTER_ACCOUNT_TYPES).postable.ordered_by_type
-    @account = @accounts.find_by(id: source_params[:account_id]) || @accounts.first
+    @account = @accounts.find_by(id: source_params[:account_id]) ||
+      @accounts.find_by(id: session[:register_account_id]) ||
+      @accounts.first
+    session[:register_account_id] = @account&.id
 
     @view_filter = normalize_view_filter(source_params[:view_filter])
     @selected_statuses = Array(source_params[:statuses]).presence || STATUSES

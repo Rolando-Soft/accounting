@@ -9,7 +9,7 @@ export default class extends Controller {
   static targets = [
     "row", "debit", "credit", "lockedDebit", "lockedCredit",
     "totalDebit", "totalCredit", "totalDiff", "totalDiffLabel", "submit", "container", "template",
-    "projectHeader", "projectLine"
+    "projectHeader", "projectLine", "cancelLink"
   ]
 
   connect() {
@@ -69,6 +69,15 @@ export default class extends Controller {
     if (this.hasSubmitTarget) {
       this.submitTarget.disabled = !balanced
     }
+  }
+
+  // Escape leaves the form, same as clicking Cancel. An open account or
+  // payee combobox handles Escape itself first and stops it there
+  // (closeOnEscape in those controllers), so this only ever fires when
+  // nothing local already consumed the keypress.
+  cancel(event) {
+    event.preventDefault()
+    this.cancelLinkTarget.click()
   }
 
   add(event) {

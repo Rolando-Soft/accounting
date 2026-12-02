@@ -18,6 +18,7 @@ export default class extends Controller {
     // the list so there's a way back to it once something else is picked.
     this.options = Array.from(this.selectTarget.options)
       .map((option) => ({ value: option.value, label: option.text }))
+    this.activeIndex = -1
 
     this.syncInputFromSelect()
     this.handleOutsideClick = (event) => {
@@ -62,14 +63,48 @@ export default class extends Controller {
     this.inputTarget.style.width = `${Math.ceil(context.measureText(text).width) + 24}px`
   }
 
-  selectTopMatch(event) {
+  // Enter picks the arrow-highlighted option, or the top match if the
+  // user hasn't arrowed to one yet. Does nothing (letting Enter fall
+  // through to its normal behavior, e.g. submitting the form) when the
+  // dropdown isn't actually open or has no matches.
+  selectActive(event) {
+    const items = this.itemTargets()
+    if (items.length === 0 || this.listTarget.classList.contains("hidden")) return
+
     event.preventDefault()
-    const first = this.listTarget.querySelector("li[data-value]")
-    if (first) this.apply(first.dataset.value, first.textContent)
+    const item = items[this.activeIndex] ?? items[0]
+    this.apply(item.dataset.value, item.textContent)
   }
 
   select(event) {
     this.apply(event.target.dataset.value, event.target.textContent)
+  }
+
+  moveNext(event) {
+    this.move(event, 1)
+  }
+
+  movePrevious(event) {
+    this.move(event, -1)
+  }
+
+  // Wraps around both ends so repeated ArrowDown/ArrowUp cycles through
+  // the whole list rather than stopping dead at either edge.
+  move(event, delta) {
+    const items = this.itemTargets()
+    if (items.length === 0 || this.listTarget.classList.contains("hidden")) return
+
+    event.preventDefault()
+    this.activeIndex = (this.activeIndex + delta + items.length) % items.length
+    this.highlightActive(items)
+  }
+
+  itemTargets() {
+    return Array.from(this.listTarget.querySelectorAll("li[data-value]"))
+  }
+
+  highlightActive(items) {
+    items.forEach((item, index) => item.classList.toggle("bg-blue-100", index === this.activeIndex))
   }
 
   apply(value, label) {
@@ -88,7 +123,21 @@ export default class extends Controller {
     this.syncInputFromSelect()
   }
 
+  // Escape closes the dropdown only — it must not also bubble up to the
+  // journal form's window-level Escape-to-Cancel binding, or a single
+  // press would both close this and abandon the whole form. Only stop
+  // the event when there was actually a dropdown open to close, or a
+  // second press (dropdown already closed, input still focused) could
+  // never reach that outer binding at all.
+  closeOnEscape(event) {
+    if (this.listTarget.classList.contains("hidden")) return
+
+    event.stopPropagation()
+    this.close()
+  }
+
   render(options) {
+    this.activeIndex = -1
     this.listTarget.innerHTML = options.length === 0
       ? `<li class="px-3 py-2 text-gray-500">No matches</li>`
       : options.map((option) =>

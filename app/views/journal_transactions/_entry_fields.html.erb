@@ -28,7 +28,7 @@
             data: { "account-combobox-target": "select" } %>
       <input type="text" class="border rounded px-3 py-2 w-full" placeholder="Select Account" autocomplete="off"
             data-account-combobox-target="input"
-            data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.enter->account-combobox#selectTopMatch keydown.escape->account-combobox#close" />
+            data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.down->account-combobox#moveNext keydown.up->account-combobox#movePrevious keydown.enter->account-combobox#selectActive keydown.esc->account-combobox#closeOnEscape" />
       <ul class="hidden absolute z-10 bg-white border rounded shadow w-full mt-1 max-h-60 overflow-auto" data-account-combobox-target="list"></ul>
     </div>
   <% end %>
