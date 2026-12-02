@@ -46,3 +46,9 @@ Uses SQLite; the development database lives under `storage/` and isn't
 checked into git (see `.gitignore`), so your financial data stays local.
 Each workspace shares the same database but data is scoped by a
 `workspace_id` column — see `app/models/concerns/workspace_scoped.rb`.
+
+## Documentation
+
+For a full walkthrough of every screen and workflow — accounts, projects,
+entering transactions, reconciling, reports, and workspaces — see
+[`Instructions/user_guide.md`](Instructions/user_guide.md).
