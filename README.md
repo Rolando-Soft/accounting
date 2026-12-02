@@ -8,7 +8,7 @@ accounts and transaction history.
 
 ## Requirements
 
-- Ruby 3.3.0 (see `.ruby-version`)
+- Ruby 4.0.6 (see `.ruby-version`)
 - Node.js and Yarn (for building JS/CSS)
 - SQLite 3
 

@@ -80,7 +80,7 @@ Every double-entry ledger needs at least one **Equity** account representing you
 
 ### 2.5 Deleting an account
 
-Click the **x** next to an account to delete it. An account can only be deleted if it has no transactions posted to it and no child accounts — otherwise the app will refuse and explain why.
+Click the trash icon next to an account to delete it. An account can only be deleted if it has no transactions posted to it and no child accounts — if it can't be deleted, the icon appears lighter/dimmed and hovering it explains why.
 
 ---
 
@@ -116,9 +116,9 @@ There are two ways to record a transaction: from the **register** (Entries) when
 Whichever way you open it, the form asks for:
 
 - **Date**
-- **Payee** — free text, with autocomplete suggestions drawn from payees you've used before
+- **Payee** — free text, with autocomplete suggestions drawn from payees you've used before (the cursor starts here automatically on a brand-new transaction)
 - **Description** — for the transaction as a whole
-- **Project** — optional; auto-fills every entry line below (see §3.2)
+- **Project** — optional, set from a small control above the entries list; auto-fills every entry line below (see §3.2)
 - **Entries** — at least two rows, each with:
   - **Account** — searchable dropdown (type to filter)
   - **Note** — optional, specific to this one line (distinct from the transaction's own Description above)
@@ -126,9 +126,13 @@ Whichever way you open it, the form asks for:
   - **DB** / **CR** — enter an amount in exactly one of these two columns per row. Whichever column you fill in sets whether that entry is a debit or a credit.
   - **R** — check this box to mark the entry reconciled directly from the form (see §5)
 
-Click **Entry add** to add another row (for a transaction touching more than two accounts), or the **x** on a row to remove it.
+In both the **Account** and **Payee** fields, you can pick a suggestion with the keyboard: type to filter, use the **↑**/**↓** arrow keys to highlight one, then **Enter** to select it (Enter with nothing highlighted picks the top match).
 
-**The transaction must balance**: total debits must equal total credits before it can be saved. The running totals at the bottom of the entry grid update live as you type, and the **Submit Journal Entry** button stays disabled until they match.
+Click **Add line** to add another row (for a transaction touching more than two accounts), or the trash icon on a row to remove it.
+
+**The transaction must balance**: total debits must equal total credits before it can be saved. The running totals at the bottom of the entry grid update live as you type, labeled **Balanced** or **Out of balance** so it's unambiguous at a glance, and the **Submit Journal Entry** button stays disabled until they match.
+
+**Submit Journal Entry** and **Cancel** sit together at the bottom right of the form; **Cancel** (or pressing **Escape**) discards the form and returns you to wherever you opened it from — if an Account or Payee dropdown is open, Escape closes that first, and a second press cancels the form. **Delete transaction**, when editing an existing one, sits apart on the bottom left since it removes the whole record.
 
 ### 4.2 Starting from the register
 
@@ -136,7 +140,7 @@ On the **Entries** page, once you've selected an account, click **New transactio
 
 ### 4.3 Starting from Journal Transactions
 
-The **Journal Transactions** page lists every transaction across all accounts, most recent first, with a search box (matches payees, typo-tolerant) and the same date **View Filter** described in §5.2. Click **New Journal Transaction** here when a transaction isn't tied to any one register account you're actively reconciling — for example, recording depreciation, or an equity opening balance.
+The **Journal Transactions** page lists every transaction across all accounts, most recent first, with a search box (matches payees, typo-tolerant) and the same date **View Filter** described in §5.2. Click **New transaction** here when a transaction isn't tied to any one register account you're actively reconciling — for example, recording depreciation, or an equity opening balance.
 
 Click any row to edit that transaction, or **Delete transaction** on the edit form to remove it entirely.
 
@@ -152,7 +156,7 @@ The **Entries** page is your check-register / bank-statement view: a running led
 
 ### 5.1 Choosing an account
 
-The account name next to the **Register** title is itself the account switcher — click it to search and pick which register you're viewing. Only postable asset and liability accounts appear here.
+The account name next to the **Register** title is itself the account switcher — click it to search and pick which register you're viewing. Only postable asset and liability accounts appear here. The app remembers the last account you were viewing, so navigating away to another screen and back to **Entries** returns you to the same account instead of resetting to the first one.
 
 ### 5.2 Filtering what you see
 
@@ -164,7 +168,7 @@ Both the View Filter and Project only change which rows are *listed* — the bal
 
 ### 5.3 Reading the entry table
 
-Each row's **Description** column combines the transaction's own Description with the *other* account's own note on that same transaction (matching what the **Account** column already shows), separated by "·" — not a note on the account you're currently viewing. If a transaction splits across more than one other account, the Account column lists one line per leg and each leg's note is appended in turn. Long text is truncated with "…" — hover it to see the full text.
+Each row's **Description** column combines the transaction's own Description with the *other* account's own note on that same transaction (matching what the **Account** column already shows), separated by "·" — not a note on the account you're currently viewing. If a transaction splits across more than one other account, the Account column shows a muted "Split - Multiple Accounts" label instead of listing each one — click into the transaction (see §4.3) to see the full breakdown. With only one other account, just its name is shown (no amount — the row's own DB/CR already carries that total). Long text is truncated with "…" — hover it to see the full text.
 
 ### 5.4 The balance tiles
 
@@ -175,8 +179,8 @@ Above the entry table, five figures update live:
 | **Reconciled** | Total of entries already finalized against a past statement |
 | **Ticked** | Total of entries you've matched to the *current* statement but not yet finalized |
 | **Computed** | Reconciled + Ticked — what your statement balance *should* equal once you're done |
-| **Statement** | An editable field — type in the ending balance from your actual bank/card statement |
-| **Difference** | Statement − Computed. This must hit **$0.00** before you can reconcile |
+| **Statement** | An editable field — type in the ending balance from your actual bank/card statement. It starts empty (showing "0.00" only as a placeholder, not a real value) |
+| **Difference** | Statement − Computed, labeled **Balanced** or **Out of balance**. Shown in neutral gray until you've actually typed a Statement balance, then green once it hits **$0.00** (required before you can reconcile) or red otherwise |
 | **Working Balance** | The true running balance of every entry in the account, reconciled or not |
 
 ### 5.5 Ticking off entries
@@ -262,6 +266,7 @@ A couple of screens support a single-key shortcut for speed (not Ctrl/Cmd+N, sin
 
 - **Accounts index** — press **n** to jump to the new-account form.
 - **Entries (register)** — press **n** to jump to a new transaction, pre-filled with the account you're currently viewing.
+- **Journal Transaction form** — press **Escape** to cancel (same as clicking **Cancel**); if an Account or Payee suggestion dropdown is open, the first Escape just closes that, and a second press cancels the form. Within those same dropdowns, **↑**/**↓** highlights a suggestion and **Enter** selects it (see §4.1).
 
 ---
 
