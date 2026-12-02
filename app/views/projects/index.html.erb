@@ -1,36 +1,49 @@
+<p class="text-green-600 mb-4"><%= notice %></p>
+<p class="text-red-600 mb-4"><%= alert %></p>
+
 <% content_for :title, "Projects" %>
-<h1 class="text-2xl font-bold mb-6">Projects</h1>
 
-<% if notice.present? %>
-  <p class="text-green-600 mb-4"><%= notice %></p>
-<% end %>
-<% if alert.present? %>
-  <p class="text-red-600 mb-4"><%= alert %></p>
-<% end %>
+<div data-controller="keyboard-shortcut" data-keyboard-shortcut-key-value="n" data-keyboard-shortcut-url-value="<%= new_project_path %>">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">Projects</h1>
+    <%= link_to "New project (n)", new_project_path, class: "inline-block px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" %>
+  </div>
 
-<%= link_to "New project", new_project_path, class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 inline-block mb-4" %>
-
-<table class="table-auto w-full">
-  <thead>
-    <tr>
-      <th class="border border-blue-300 px-3 py-2 text-left">Name</th>
-      <th class="border border-blue-300 px-3 py-2 text-left">Code</th>
-      <th class="border border-blue-300 px-3 py-2 text-left">Status</th>
-      <th class="border border-blue-300 px-3 py-2"></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @projects.each do |project| %>
-      <tr class="border border-gray-300">
-        <td class="border border-blue-300 px-3 py-2"><%= project.name %></td>
-        <td class="border border-blue-300 px-3 py-2"><%= project.code %></td>
-        <td class="border border-blue-300 px-3 py-2"><%= project.status.titleize %></td>
-        <td class="border border-blue-300 px-3 py-2 text-center space-x-3">
-          <%= link_to "Edit", edit_project_path(project), class: "text-blue-600 hover:underline" %>
-          <%= button_to "Delete", project, method: :delete, form: { data: { turbo_confirm: "Are you sure?" } },
-                class: "text-red-600 hover:underline bg-transparent border-0 p-0 cursor-pointer inline" %>
-        </td>
+  <table id="projects" class="table-auto w-full mb-6">
+    <thead>
+      <tr>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-left">Name</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-left">Code</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-left">Status</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-right">Actions</th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      <% @projects.each do |project| %>
+        <tr id="<%= dom_id(project) %>" class="cursor-pointer hover:bg-gray-50"
+            data-controller="row-link"
+            data-row-link-url-value="<%= edit_project_path(project) %>"
+            data-action="click->row-link#visit">
+          <td class="px-3 py-2"><%= project.name %></td>
+          <td class="px-3 py-2"><%= project.code.presence || tag.span("—", class: "text-gray-400") %></td>
+          <td class="px-3 py-2">
+            <%= tag.span project.status.titleize,
+                  class: "inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600" %>
+          </td>
+          <td class="px-3 py-2 text-right" data-action="click->row-link#ignore:stop">
+            <% if project.entries.exists? %>
+              <span class="inline-flex items-center justify-center w-8 h-8 text-gray-300 cursor-default" title="Project has entries">
+                <%= render "shared/trash_icon" %>
+              </span>
+            <% else %>
+              <%= button_to project, method: :delete, form: { data: { turbo_confirm: "Are you sure?" } },
+                    class: "inline-flex items-center justify-center w-8 h-8 text-gray-400 hover:text-red-600 focus:text-red-600 rounded transition-colors bg-transparent border-0 cursor-pointer" do %>
+                <%= render "shared/trash_icon" %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

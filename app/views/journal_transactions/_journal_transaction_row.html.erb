@@ -1,11 +1,11 @@
-<tr class="border border-gray-300 text-center cursor-pointer hover:bg-gray-50"
+<tr class="text-center cursor-pointer hover:bg-gray-50"
     data-controller="row-link"
     data-row-link-url-value="<%= edit_journal_transaction_path(transaction, return_to: @return_to) %>"
     data-action="click->row-link#visit">
-  <td class="border border-blue-300 px-3 py-2"><%= transaction.date %></td>
-  <td class="border border-blue-300 px-3 py-2"><%= transaction.payee.presence || tag.span("—", class: "text-gray-400") %></td>
-  <td class="border border-blue-300 px-3 py-2"><%= transaction.description %></td>
-  <td class="border border-blue-300 px-3 py-2 text-left">
+  <td class="px-3 py-2"><%= transaction.date %></td>
+  <td class="px-3 py-2"><%= transaction.payee.presence || tag.span("—", class: "text-gray-400") %></td>
+  <td class="px-3 py-2"><%= transaction.description %></td>
+  <td class="px-3 py-2 text-left">
     <% transaction.entries.each do |entry| %>
       <div>
         <%= entry.account.name %>
