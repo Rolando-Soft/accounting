@@ -14,6 +14,30 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     @entry = @transaction.entries.create!(account: @account, entry_type: :debit, amount: 100, reconciliation_status: :cleared)
   end
 
+  test "index filters the register by the search term" do
+    unrelated = JournalTransaction.new(date: Date.current, payee: "Costco")
+    unrelated.entries.build(account: @account, entry_type: :debit, amount: 50)
+    unrelated.entries.build(account: @account, entry_type: :credit, amount: 50)
+    unrelated.save!
+
+    get entries_url, params: { account_id: @account.id, q: "opening" }
+
+    assert_match "Opening balance", response.body
+    assert_no_match "Costco", response.body
+  end
+
+  test "index matches the search term against the transaction's other entry" do
+    expense_account = Account.create!(name: "Dining Out", account_type: :expense, cash_flow_category: :operating)
+    jt = JournalTransaction.new(date: Date.current)
+    jt.entries.build(account: @account, entry_type: :credit, amount: 42.17)
+    jt.entries.build(account: expense_account, entry_type: :debit, amount: 42.17, description: "Team lunch")
+    jt.save!
+
+    get entries_url, params: { account_id: @account.id, q: "team lunch" }
+
+    assert_match "42.17", response.body
+  end
+
   test "reconcile clears the statement balance from the redirect so the button doesn't stay enabled" do
     return_to = "/entries?account_id=#{@account.id}&statement_balance=100.00"
 

@@ -5,7 +5,7 @@
 <div data-controller="keyboard-shortcut" data-keyboard-shortcut-key-value="n" data-keyboard-shortcut-url-value="<%= new_journal_transaction_path(return_to: @return_to) %>">
   <%= form_with url: journal_transactions_path, method: :get, class: "mb-6 flex flex-wrap items-center gap-4" do |form| %>
     <%= link_to "New transaction (n)", new_journal_transaction_path(return_to: @return_to), class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
-    <%= form.text_field :q, value: params[:q], placeholder: "Search by payee…", class: "border rounded px-3 py-2 w-72" %>
+    <%= form.text_field :q, value: params[:q], placeholder: "Search transactions…", class: "border rounded px-3 py-2 w-72" %>
     <%= form.submit "Search", class: "bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600" %>
     <% if params[:q].present? %>
       <%= link_to "Clear", journal_transactions_path, class: "text-blue-600 hover:underline" %>

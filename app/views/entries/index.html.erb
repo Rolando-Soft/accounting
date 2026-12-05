@@ -59,6 +59,20 @@
       <%= form.collection_select :project_id, @projects, :id, :label, { selected: @project&.id, include_blank: "All projects" },
             class: "border rounded px-3 py-2 h-[42px]", onchange: "this.form.requestSubmit()" %>
     </div>
+
+    <div class="flex items-center gap-2" data-controller="register-search"
+          data-register-search-active-value="<%= params[:q].present? %>"
+          data-register-search-clear-url-value="<%= entries_path(request.query_parameters.except("q")) %>">
+      <%= form.text_field :q, value: params[:q], placeholder: "Search…", class: "border rounded px-3 py-2 h-[42px] w-40",
+            data: { action: "input->register-search#input" } %>
+      <% if params[:q].present? %>
+        <%= button_tag "Clear", type: "submit", class: "border border-gray-300 text-gray-700 px-3 py-2 rounded hover:bg-gray-50 h-[42px]",
+              data: { "register-search-target": "button", action: "click->register-search#click" } %>
+      <% else %>
+        <%= button_tag "Search", type: "submit", class: "bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600 h-[42px]",
+              data: { "register-search-target": "button", action: "click->register-search#click" } %>
+      <% end %>
+    </div>
   </div>
 <% end %>
 

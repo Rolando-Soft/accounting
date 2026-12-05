@@ -140,7 +140,7 @@ On the **Entries** page, once you've selected an account, click **New transactio
 
 ### 4.3 Starting from Journal Transactions
 
-The **Journal Transactions** page lists every transaction across all accounts, most recent first, with a search box (matches payees, typo-tolerant) and the same date **View Filter** described in §5.2. Click **New transaction** here when a transaction isn't tied to any one register account you're actively reconciling — for example, recording depreciation, or an equity opening balance.
+The **Journal Transactions** page lists every transaction across all accounts, most recent first, with a search box (matches the transaction's payee or description, any of its entries' own description, or an entry's amount; text fields are typo-tolerant) and the same date **View Filter** described in §5.2. Click **New transaction** here when a transaction isn't tied to any one register account you're actively reconciling — for example, recording depreciation, or an equity opening balance.
 
 Click any row to edit that transaction, or **Delete transaction** on the edit form to remove it entirely.
 
@@ -163,8 +163,9 @@ The account name next to the **Register** title is itself the account switcher �
 - **Status checkboxes** — Unreconciled, Cleared, Reconciled. Uncheck any status to hide those entries from the list.
 - **View Filter** — This month, Last month, Last 3 months, This year, Last year, or All dates.
 - **Project** — optional; narrows the list to just one project's entries on this account (see §3.3).
+- **Search box** — matches the row's transaction: its payee or description, or either side's entry description or amount (text fields are typo-tolerant); click **Search** or press Enter to apply it, **Clear** to remove it.
 
-Both the View Filter and Project only change which rows are *listed* — the balance tiles below (and the actual reconciliation math) always reflect the real, full account, so filtering never throws off reconciling against your real statement.
+Status, View Filter, Project, and the search box only change which rows are *listed* — the balance tiles below (and the actual reconciliation math) always reflect the real, full account, so filtering never throws off reconciling against your real statement.
 
 ### 5.3 Reading the entry table
 

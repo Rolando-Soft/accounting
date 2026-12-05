@@ -74,6 +74,7 @@ class EntriesController < ApplicationController
     @statement_balance = source_params[:statement_balance].presence&.delete(",")&.to_d || 0
     @projects = Project.order(:name)
     @project = @projects.find_by(id: source_params[:project_id])
+    @search = source_params[:q].to_s.strip
 
     if @account
       all_entries = @account.entries.includes(journal_transaction: { entries: :account }).to_a
@@ -98,6 +99,7 @@ class EntriesController < ApplicationController
       @entries = entries_in_view
         .select { |e| @selected_statuses.include?(e.reconciliation_status) }
         .select { |e| @project.nil? || e.project_id == @project.id }
+        .select { |e| matches_search?(e, @search) }
         .sort_by { |e| [ e.journal_transaction.date, e.id ] }
         .reverse
     else
@@ -118,6 +120,24 @@ class EntriesController < ApplicationController
 
   def sum_signed(entries)
     entries.sum(&:signed_amount)
+  end
+
+  # Matches the row's transaction: its own payee/description, or any of
+  # its entries' description/amount (both sides, not just this row's) —
+  # same fields JournalTransaction.search checks for the Journal
+  # Transactions list, so the two searches stay consistent. Entries are
+  # already eager-loaded in load_register, so this doesn't N+1.
+  def matches_search?(entry, term)
+    return true if term.blank?
+
+    normalized_term = term.strip.downcase
+    jt = entry.journal_transaction
+    JournalTransaction.fuzzy_text_match?(jt.payee, normalized_term, 2) ||
+      JournalTransaction.fuzzy_text_match?(jt.description, normalized_term, 2) ||
+      jt.entries.any? do |e|
+        JournalTransaction.fuzzy_text_match?(e.description, normalized_term, 2) ||
+          JournalTransaction.amount_match?(e.amount, normalized_term)
+      end
   end
 
   # Once a reconcile succeeds there are no more ticked entries left to

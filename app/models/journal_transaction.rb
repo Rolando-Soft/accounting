@@ -26,6 +26,39 @@ class JournalTransaction < ApplicationRecord
     end
   end
 
+  # Fuzzy-matches `term` against the transaction's own payee/description or
+  # any of its entries' description/amount — broader than search_by_payee
+  # above (which the payee autocomplete still uses on its own). Entries are
+  # eager-loaded so checking each transaction's entries doesn't N+1.
+  def self.search(term, max_distance: 2)
+    return all if term.blank?
+
+    normalized_term = term.strip.downcase
+    includes(:entries).select do |jt|
+      fuzzy_text_match?(jt.payee, normalized_term, max_distance) ||
+        fuzzy_text_match?(jt.description, normalized_term, max_distance) ||
+        jt.entries.any? do |entry|
+          fuzzy_text_match?(entry.description, normalized_term, max_distance) ||
+            amount_match?(entry.amount, normalized_term)
+        end
+    end
+  end
+
+  def self.fuzzy_text_match?(value, normalized_term, max_distance)
+    return false if value.blank?
+
+    normalized_value = value.downcase
+    normalized_value.include?(normalized_term) ||
+      levenshtein_distance(normalized_value, normalized_term) <= max_distance
+  end
+
+  # No typo tolerance here — unlike the text fields above, a mistyped
+  # number isn't a "close enough" match, so this is a plain substring
+  # check against the amount's string form.
+  def self.amount_match?(amount, normalized_term)
+    format("%.2f", amount).include?(normalized_term)
+  end
+
   def self.levenshtein_distance(a, b)
     costs = (0..b.length).to_a
     a.each_char.with_index do |char_a, i|

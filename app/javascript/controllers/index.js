@@ -37,6 +37,9 @@ application.register("keyboard-shortcut", KeyboardShortcutController)
 import PayeeAutocompleteController from "./payee_autocomplete_controller"
 application.register("payee-autocomplete", PayeeAutocompleteController)
 
+import RegisterSearchController from "./register_search_controller"
+application.register("register-search", RegisterSearchController)
+
 import ReportsMenuController from "./reports_menu_controller"
 application.register("reports-menu", ReportsMenuController)
 

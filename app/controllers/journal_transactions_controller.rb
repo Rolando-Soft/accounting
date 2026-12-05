@@ -4,7 +4,7 @@ class JournalTransactionsController < ApplicationController
   def index
     @return_to = request.fullpath
     @view_filter = normalize_view_filter(params[:view_filter])
-    @journal_transactions = JournalTransaction.includes(entries: :account).search_by_payee(params[:q])
+    @journal_transactions = JournalTransaction.includes(entries: :account).search(params[:q])
       .select { |jt| within_date_range?(jt.date, @view_filter) }
       .sort_by { |jt| [ jt.date, jt.id ] }.reverse
   end
