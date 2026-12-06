@@ -37,7 +37,10 @@ export default class extends Controller {
     this.sizeToContent()
   }
 
+  // Selects the existing text on focus so typing to search immediately
+  // replaces it, instead of the user having to clear it manually first.
   open() {
+    this.inputTarget.select()
     this.render(this.options)
   }
 
