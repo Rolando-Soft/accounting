@@ -206,6 +206,7 @@ The **Reports** page (and the matching nav bar dropdown) is a directory of every
 
 **Financial Position**
 - **Balance Sheet** — Assets, Liabilities, and Equity as of a chosen date. Supports showing 1–3 comparison periods side by side (each a prior month-end), toggling child-account detail on/off, and hiding zero-balance rows. Includes a computed "Current Earnings" equity line — your accumulated income minus expense to date — so Assets always equal Liabilities + Equity without a manual period-close step.
+- **Custom Balance Report** — the same as-of/comparison-period layout as the Balance Sheet, but over whatever accounts you pick yourself (any account type, including Income/Expense) instead of the fixed Assets/Liabilities/Equity trio. Check a parent account and its whole subtree comes along automatically — you don't need to check each child individually. Each account type you picked from gets its own section and subtotal, same look as the Balance Sheet; there's no overall balance check, since an arbitrary subset of accounts has no reason to balance to zero.
 
 **Income & Spending**
 - **Income Statement** — Income and Expense totals and Net Income, using the shared date-range picker described below, with child-account toggle and zero-balance hiding.

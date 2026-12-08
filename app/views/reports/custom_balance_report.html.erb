@@ -1,0 +1,90 @@
+<% content_for :title, "Custom Balance Report" %>
+<h1 class="text-2xl font-bold mb-6">Custom Balance Report</h1>
+
+<%= form_with url: custom_balance_report_path, method: :get, class: "flex gap-6 items-start" do |form| %>
+  <div class="w-64 shrink-0 border border-gray-300 rounded p-4">
+    <h3 class="text-lg font-bold mb-2">Accounts</h3>
+    <p class="text-sm text-gray-500 mb-3">Selecting a parent account includes all of its children.</p>
+    <div class="max-h-96 overflow-y-auto space-y-3">
+      <% ReportsController::CUSTOM_BALANCE_REPORT_TYPE_LABELS.each do |type, label| %>
+        <% rows = @picker_trees[type] %>
+        <% next if rows.empty? %>
+        <div>
+          <div class="text-sm font-medium text-gray-500 mb-1"><%= label %></div>
+          <% rows.each do |row| %>
+            <% account = row[:account] %>
+            <label class="flex items-center gap-2 py-0.5" style="padding-left: <%= row[:depth] * 1.25 %>rem">
+              <%= check_box_tag "account_ids[]", account.id, @selected_ids.include?(account.id), id: "account_#{account.id}" %>
+              <%= account.name %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <%= form.submit "Apply", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 mt-4" %>
+  </div>
+
+  <div class="flex-1">
+    <div class="flex items-center gap-4 mb-6">
+      <div class="flex items-center gap-2">
+        <%= form.label :as_of, "As of", class: "text-sm font-medium text-gray-500" %>
+        <%= form.date_field :as_of, value: @as_of, class: "border rounded px-3 py-2" %>
+      </div>
+      <div class="flex items-center gap-2">
+        <%= form.label :periods, "Compare", class: "text-sm font-medium text-gray-500" %>
+        <%= form.select :periods,
+              [["Single month", 1], ["Last 2 months", 2], ["Last 3 months", 3]],
+              { selected: @periods }, class: "border rounded px-2 py-1" %>
+      </div>
+      <label class="flex items-center gap-2 text-sm font-medium text-gray-500">
+        <%= form.check_box :hide_zero_balances, { checked: @hide_zero_balances }, "1", "0" %>
+        Hide zero-balance accounts
+      </label>
+    </div>
+
+    <% if @selected_ids.empty? %>
+      <p class="text-gray-500">Select one or more accounts on the left to build the report.</p>
+    <% else %>
+      <table class="table-fixed mb-6">
+        <colgroup>
+          <col style="width: 16rem">
+          <% @columns.each { |_| %><col style="width: 9rem"><% } %>
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="border border-blue-300 px-3 py-2 text-left">Account</th>
+            <% @columns.each do |column| %>
+              <th class="border border-blue-300 px-3 py-2 text-right"><%= column[:as_of].strftime("%b %-d, %Y") %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <% ReportsController::CUSTOM_BALANCE_REPORT_TYPE_LABELS.each do |type, label| %>
+          <% next if @trees[type].empty? %>
+          <tbody>
+            <tr class="bg-gray-100">
+              <th colspan="<%= @columns.size + 1 %>" class="border border-blue-300 px-3 py-2 text-left"><%= label %></th>
+            </tr>
+            <% @trees[type].each do |row| %>
+              <% account = row[:account] %>
+              <% next if @hide_zero_balances && @columns.all? { |column| column[:rollups][type][account.id].zero? } %>
+              <tr>
+                <td class="border border-blue-300 px-3 py-2 break-words" style="padding-left: <%= 0.75 + row[:depth] * 1.5 %>rem">
+                  <%= link_to account.name, account_ledger_path(account_id: account.id), class: "text-blue-600 hover:underline" %>
+                </td>
+                <% @columns.each do |column| %>
+                  <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(column[:rollups][type][account.id]) %></td>
+                <% end %>
+              </tr>
+            <% end %>
+            <tr class="font-bold">
+              <td class="border border-blue-300 px-3 py-2">Total <%= label %></td>
+              <% @columns.each do |column| %>
+                <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(column[:totals][type]) %></td>
+              <% end %>
+            </tr>
+          </tbody>
+        <% end %>
+      </table>
+    <% end %>
+  </div>
+<% end %>

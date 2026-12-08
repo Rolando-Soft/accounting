@@ -16,6 +16,25 @@ class ReportsController < ApplicationController
     @columns = @dates.map { |date| balance_sheet_column(date) }
   end
 
+  # Same as_of/periods mechanism as Balance Sheet (it's point-in-time too),
+  # but over a free-pick set of accounts instead of the fixed
+  # asset/liability/equity trio. Selecting a parent account implicitly
+  # pulls in its whole subtree (#expand_selected_account_ids) rather than
+  # requiring every descendant to be checked individually.
+  def custom_balance_report
+    @as_of = parse_date(params[:as_of]) || Date.current
+    @periods = (params[:periods].presence || "1").to_i.clamp(1, 3)
+    @hide_zero_balances = params[:hide_zero_balances] == "1"
+    @dates = period_end_dates(@as_of, @periods)
+    @all_accounts = Account.all.to_a
+    @picker_trees = CUSTOM_BALANCE_REPORT_TYPES.index_with { |type| flatten_tree(@all_accounts.select { |a| a.account_type == type }, nil, 0) }
+    @selected_ids = params[:account_ids].to_a.map(&:to_i).to_set
+    @expanded_ids = expand_selected_account_ids(@selected_ids, @all_accounts)
+    @root_ids = selected_root_ids(@selected_ids, @all_accounts)
+    @trees = account_trees(CUSTOM_BALANCE_REPORT_TYPES).transform_values { |rows| rows.select { |row| @expanded_ids.include?(row[:account].id) } }
+    @columns = @dates.map { |date| custom_balance_report_column(date) }
+  end
+
   # One column per calendar month in the selected date range (see
   # #resolve_date_range), plus a Total column summing across them.
   def income_statement
@@ -40,6 +59,9 @@ class ReportsController < ApplicationController
   end
 
   CASH_FLOW_CATEGORY_LABELS = { "operating" => "Operating", "investing" => "Investing", "financing" => "Financing" }.freeze
+
+  CUSTOM_BALANCE_REPORT_TYPES = %w[asset liability equity income expense].freeze
+  CUSTOM_BALANCE_REPORT_TYPE_LABELS = { "asset" => "Assets", "liability" => "Liabilities", "equity" => "Equity", "income" => "Income", "expense" => "Expenses" }.freeze
 
   # The shared date-range picker (Income Statement, Cash Flow Statement,
   # Account Ledger, Project Profitability, Project Ledger) — order here is
@@ -477,6 +499,56 @@ class ReportsController < ApplicationController
 
     { as_of: as_of, balances: balances, rollups: rollups, total_assets: total_assets,
       total_liabilities: total_liabilities, current_earnings: current_earnings, total_equity: total_equity }
+  end
+
+  def custom_balance_report_column(as_of)
+    balances = balances_by_account(CUSTOM_BALANCE_REPORT_TYPES, upto: as_of)
+    rollups = @trees.transform_values { |rows| rollup_balances(rows, balances) }
+    # Rollups above are computed only over the filtered (selected/expanded)
+    # rows, which is fine for a selected account's own subtotal — every
+    # descendant it needs is already in @expanded_ids by construction. But
+    # it means #rollup_balances here walks a tree already pruned to the
+    # selection, not the account's full real hierarchy.
+    totals = CUSTOM_BALANCE_REPORT_TYPES.index_with do |type|
+      @root_ids.select { |id| rollups[type].key?(id) }.sum { |id| rollups[type][id] }
+    end
+
+    { as_of: as_of, rollups: rollups, totals: totals }
+  end
+
+  # A selected parent implicitly includes every descendant, so the report
+  # body doesn't require each child to be checked individually.
+  def expand_selected_account_ids(selected_ids, accounts)
+    by_parent = accounts.group_by(&:parent_id)
+    ids = Set.new
+    collect = lambda do |account|
+      ids << account.id
+      by_parent.fetch(account.id, []).each { |child| collect.call(child) }
+    end
+    accounts.select { |a| selected_ids.include?(a.id) }.each { |a| collect.call(a) }
+    ids
+  end
+
+  # Selecting both a parent and one of its own children is redundant (the
+  # child is already pulled in via the parent), so totals only sum the
+  # topmost selected account in each branch — otherwise that child's
+  # balance would be counted twice.
+  def selected_root_ids(selected_ids, accounts)
+    by_id = accounts.index_by(&:id)
+    selected_ids.select do |id|
+      account = by_id[id]
+      next false unless account
+      ancestor = by_id[account.parent_id]
+      has_selected_ancestor = false
+      while ancestor
+        if selected_ids.include?(ancestor.id)
+          has_selected_ancestor = true
+          break
+        end
+        ancestor = by_id[ancestor.parent_id]
+      end
+      !has_selected_ancestor
+    end
   end
 
   # { "asset" => [{ account:, depth: }, ...], ... } — each type's accounts
