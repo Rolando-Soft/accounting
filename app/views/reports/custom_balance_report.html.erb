@@ -37,7 +37,7 @@
               { selected: @periods }, class: "border rounded px-2 py-1" %>
       </div>
       <label class="flex items-center gap-2 text-sm font-medium text-gray-500">
-        <%= form.check_box :hide_zero_balances, { checked: @hide_zero_balances }, "1", "0" %>
+        <%= form.check_box :hide_zero_balances, { checked: @hide_zero_balances, onchange: "this.form.requestSubmit()" }, "1", "0" %>
         Hide zero-balance accounts
       </label>
     </div>

@@ -10,7 +10,7 @@ class ReportsController < ApplicationController
     @as_of = parse_date(params[:as_of]) || Date.current
     @periods = (params[:periods].presence || "1").to_i.clamp(1, 3)
     @show_children = params[:show_children] != "0"
-    @hide_zero_balances = params[:hide_zero_balances] == "1"
+    @hide_zero_balances = params[:hide_zero_balances] != "0"
     @dates = period_end_dates(@as_of, @periods)
     @trees = account_trees(%w[asset liability equity])
     @columns = @dates.map { |date| balance_sheet_column(date) }
@@ -24,7 +24,7 @@ class ReportsController < ApplicationController
   def custom_balance_report
     @as_of = parse_date(params[:as_of]) || Date.current
     @periods = (params[:periods].presence || "1").to_i.clamp(1, 3)
-    @hide_zero_balances = params[:hide_zero_balances] == "1"
+    @hide_zero_balances = params[:hide_zero_balances] != "0"
     @dates = period_end_dates(@as_of, @periods)
     @all_accounts = Account.all.to_a
     @picker_trees = CUSTOM_BALANCE_REPORT_TYPES.index_with { |type| flatten_tree(@all_accounts.select { |a| a.account_type == type }, nil, 0) }
@@ -39,7 +39,7 @@ class ReportsController < ApplicationController
   # #resolve_date_range), plus a Total column summing across them.
   def income_statement
     @show_children = params[:show_children] != "0"
-    @hide_zero_balances = params[:hide_zero_balances] == "1"
+    @hide_zero_balances = params[:hide_zero_balances] != "0"
     load_date_range
     @trees = account_trees(%w[income expense])
     @columns = @date_range[:columns].map { |from, to, label| income_statement_column(from, to).merge(label: label) }
@@ -53,7 +53,7 @@ class ReportsController < ApplicationController
   # no need to pair up entries. One column per calendar month in the
   # selected date range, same as the Income Statement.
   def cash_flow_statement
-    @hide_zero_balances = params[:hide_zero_balances] == "1"
+    @hide_zero_balances = params[:hide_zero_balances] != "0"
     load_date_range
     @columns = @date_range[:columns].map { |from, to, label| cash_flow_column(from, to).merge(label: label) }
   end
