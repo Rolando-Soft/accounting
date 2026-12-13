@@ -85,6 +85,19 @@ class AccountTest < ActiveSupport::TestCase
     assert_includes parent.errors[:base], "Cannot delete account with sub-accounts"
   end
 
+  test "invalid to flag as parent when the account already has entries" do
+    account = Account.create!(name: "Bank", account_type: :asset, cash_flow_category: :operating)
+    exp_account = Account.create!(name: "Expense", account_type: :expense, cash_flow_category: :operating)
+    JournalTransaction.create!(date: Date.today, description: "test", entries_attributes: [
+      { account: account, amount: 100.00, entry_type: "debit" },
+      { account: exp_account, amount: 100.00, entry_type: "credit" }
+    ])
+
+    account.is_parent = true
+    assert_not account.valid?
+    assert_includes account.errors[:is_parent], "can't be set — this account already has entries posted to it; move or delete them first"
+  end
+
   test "cannot delete account with associated journal transactions" do
     account = Account.create!(name: "Bank", account_type: :asset, cash_flow_category: :operating)
     exp_account = Account.create!(name: "Expense", account_type: :expense, cash_flow_category: :operating)

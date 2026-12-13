@@ -115,6 +115,7 @@ class Account < ApplicationRecord
   validate :parent_cannot_create_cycle
   validate :parent_must_be_flagged_as_parent
   validate :cash_category_only_for_asset_accounts
+  validate :cannot_be_parent_with_entries
 
   private
   def cash_category_only_for_asset_accounts
@@ -156,6 +157,12 @@ class Account < ApplicationRecord
   def parent_must_be_flagged_as_parent
     if parent && !parent.is_parent?
       errors.add(:parent, "must be flagged as a parent account")
+    end
+  end
+
+  def cannot_be_parent_with_entries
+    if is_parent? && entries.exists?
+      errors.add(:is_parent, "can't be set — this account already has entries posted to it; move or delete them first")
     end
   end
 
