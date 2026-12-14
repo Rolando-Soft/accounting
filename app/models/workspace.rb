@@ -1,4 +1,6 @@
 class Workspace < ApplicationRecord
+  belongs_to :user
+
   # Plain has_many, deliberately not used for reads/deletes elsewhere in this
   # model: Account/JournalTransaction carry a default_scope restricting them
   # to Current.workspace, which would silently filter out everything here
@@ -8,7 +10,9 @@ class Workspace < ApplicationRecord
   has_many :journal_transactions
   has_many :projects
 
-  validates :name, presence: true, uniqueness: true
+  validates :name, presence: true, uniqueness: { scope: :user_id }
+
+  validate :user_has_not_reached_workspace_limit, on: :create
 
   before_destroy :ensure_not_last_workspace
 
@@ -41,9 +45,17 @@ class Workspace < ApplicationRecord
 
   private
   def ensure_not_last_workspace
-    if Workspace.count <= 1
+    if user.workspaces.count <= 1
       errors.add(:base, "Cannot delete the last remaining workspace")
       throw(:abort)
+    end
+  end
+
+  def user_has_not_reached_workspace_limit
+    return if user.nil? || user.workspace_limit.nil?
+
+    if user.workspaces.count >= user.workspace_limit
+      errors.add(:base, "You've reached your limit of #{user.workspace_limit} #{"workspace".pluralize(user.workspace_limit)}")
     end
   end
 end

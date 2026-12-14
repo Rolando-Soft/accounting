@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_02_185426) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_13_210935) do
   create_table "accounts", force: :cascade do |t|
     t.string "name"
     t.integer "account_type"
@@ -80,6 +80,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_185426) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "admin", default: false, null: false
+    t.integer "workspace_limit"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -87,7 +89,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_185426) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["name"], name: "index_workspaces_on_name", unique: true
+    t.integer "user_id", null: false
+    t.index ["user_id", "name"], name: "index_workspaces_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_workspaces_on_user_id"
   end
 
   add_foreign_key "accounts", "accounts", column: "parent_id"
@@ -98,4 +102,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_185426) do
   add_foreign_key "journal_transactions", "workspaces"
   add_foreign_key "projects", "workspaces"
   add_foreign_key "sessions", "users"
+  add_foreign_key "workspaces", "users"
 end

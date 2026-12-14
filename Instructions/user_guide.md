@@ -15,7 +15,7 @@ The very first time you open the app on a fresh install, nobody has an account y
 - **Email address**
 - **Password** and **Password confirmation**
 
-Submitting this form creates your one administrator account and signs you in immediately. Once that first account exists, the setup page is permanently retired — anyone visiting it afterward is redirected straight to the sign-in page instead, so no one else can create an additional account through the wizard.
+Submitting this form creates your one administrator account and signs you in immediately. Once that first account exists, the setup page is permanently retired — anyone visiting it afterward is redirected straight to the sign-in page instead, so no one else can create an additional account through the wizard. That first account is an **admin** — it can invite other people as their own separate users (see §8).
 
 ### 1.2 Signing in
 
@@ -34,6 +34,7 @@ Once signed in, a dark navigation bar runs across the top of every page:
 | **Journal Transactions** | A flat list of every transaction, with its own entry form |
 | **Reports** | Balance sheet, income statement, cash flow, project reports, and more — opens as a dropdown menu so you can jump straight to a specific report |
 | **Workspaces** | Switching between, and managing, separate sets of books |
+| **Users** | Admins only — inviting other people and setting their workspace limits (see §8) |
 
 On the far right of the bar is the **active workspace switcher** (see §7) — it always shows which set of books you're currently working in.
 
@@ -76,7 +77,7 @@ Editing an account reuses the same form — click any account row to open it.
 
 ### 2.4 The equity account
 
-Every double-entry ledger needs at least one **Equity** account representing your net worth or owner's capital — create one (e.g. "Owner's Equity" or "Opening Balance Equity") the same way as any other account, choosing **Equity** as the type. You'll typically post your opening balances against it when you first set up each asset and liability account (see §9).
+Every double-entry ledger needs at least one **Equity** account representing your net worth or owner's capital — create one (e.g. "Owner's Equity" or "Opening Balance Equity") the same way as any other account, choosing **Equity** as the type. You'll typically post your opening balances against it when you first set up each asset and liability account (see §10).
 
 ### 2.5 Deleting an account
 
@@ -260,9 +261,36 @@ The **Workspaces** page lists every workspace with its account and transaction c
 - **Edit** — rename a workspace.
 - **Delete** — opens a confirmation page listing exactly what will be destroyed (every account, every transaction, every project, in that workspace). You must type the workspace's name exactly to enable the delete button — this is permanent and cannot be undone. The very last remaining workspace can never be deleted; at least one must always exist.
 
+### 7.3 Each user has their own workspaces
+
+Workspaces belong to one user — you never see or share workspaces with anyone else. If an admin has set a limit on how many you can create (see §8), the **New workspace** button on this page shows how many you've used and disables itself once you hit it.
+
 ---
 
-## 8. Keyboard shortcuts
+## 8. Managing users (admin only)
+
+If your account is an **admin**, an extra **Users** link appears in the navigation bar (see §1.3). Everyone else never sees this link, and can't reach the page directly.
+
+### 8.1 Inviting a new user
+
+From the **Users** page, click **New user** and enter:
+
+- **Email address**
+- **Workspace limit** — the most workspaces this person can create for themselves (defaults to 1; leave it blank for unlimited).
+
+Submitting the form creates the account — with a default "Personal" workspace already set up for them — and takes you to its **invite link** page.
+
+### 8.2 Sharing the invite link
+
+The invite link page shows a one-time URL the new user can open to set their own password; nobody, including the admin, ever sets or sees it for them. The link expires 15 minutes after the page loads — reload the page to generate a fresh one if it's gone stale before you send it. Share it however you'd normally reach that person (text, chat, etc.) — the app itself doesn't send anything on your behalf.
+
+### 8.3 Changing a user's workspace limit
+
+From the **Users** page, click **Edit** next to a person to raise or lower their workspace limit. Lowering it below how many workspaces they already have doesn't delete anything — it just blocks them from creating another until they're back under the new limit.
+
+---
+
+## 9. Keyboard shortcuts
 
 A couple of screens support a single-key shortcut for speed (not Ctrl/Cmd+N, since browsers reserve that combination for opening a new window):
 
@@ -272,7 +300,7 @@ A couple of screens support a single-key shortcut for speed (not Ctrl/Cmd+N, sin
 
 ---
 
-## 9. Quick-start checklist
+## 10. Quick-start checklist
 
 For a brand-new set of books:
 

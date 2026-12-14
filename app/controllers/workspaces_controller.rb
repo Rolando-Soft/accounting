@@ -2,15 +2,15 @@ class WorkspacesController < ApplicationController
   before_action :set_workspace, only: %i[edit update destroy delete_confirm]
 
   def index
-    @workspaces = Workspace.order(:name)
+    @workspaces = Current.user.workspaces.order(:name)
   end
 
   def new
-    @workspace = Workspace.new
+    @workspace = Current.user.workspaces.new
   end
 
   def create
-    @workspace = Workspace.new(workspace_params)
+    @workspace = Current.user.workspaces.new(workspace_params)
     if @workspace.save
       redirect_to workspaces_path, notice: "Workspace was successfully created."
     else
@@ -47,14 +47,14 @@ class WorkspacesController < ApplicationController
   end
 
   def switch
-    workspace = Workspace.find(params[:id])
+    workspace = Current.user.workspaces.find(params[:id])
     session[:workspace_id] = workspace.id
     redirect_back fallback_location: root_path, notice: "Switched to #{workspace.name}."
   end
 
   private
   def set_workspace
-    @workspace = Workspace.find(params[:id])
+    @workspace = Current.user.workspaces.find(params[:id])
   end
 
   def workspace_params

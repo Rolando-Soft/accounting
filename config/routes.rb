@@ -2,6 +2,8 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
   resource :setup, only: %i[ new create ]
+  resources :users, except: :destroy
+  resource :password_change, only: %i[ edit update ]
   resources :entries do
     collection do
       post :reconcile

@@ -16,7 +16,7 @@ class SetupControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "creates the first user and signs them in when none exist yet" do
-    User.delete_all
+    delete_all_records!
 
     assert_difference("User.count") do
       post setup_url, params: { user: { email_address: "owner@example.com", password: "password", password_confirmation: "password" } }
@@ -28,7 +28,7 @@ class SetupControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "rejects a mismatched password confirmation" do
-    User.delete_all
+    delete_all_records!
 
     assert_no_difference("User.count") do
       post setup_url, params: { user: { email_address: "owner@example.com", password: "password", password_confirmation: "nope" } }
@@ -38,7 +38,7 @@ class SetupControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "unauthenticated requests go to setup instead of sign in when no user exists" do
-    User.delete_all
+    delete_all_records!
 
     get accounts_url
     assert_redirected_to new_setup_url

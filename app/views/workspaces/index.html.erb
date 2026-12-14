@@ -8,7 +8,17 @@
   <p class="text-red-600 mb-4"><%= alert %></p>
 <% end %>
 
-<%= link_to "New workspace", new_workspace_path, class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 inline-block mb-4" %>
+<% limit = Current.user.workspace_limit %>
+<% at_limit = limit.present? && @workspaces.size >= limit %>
+
+<% if at_limit %>
+  <span class="bg-gray-400 text-white px-4 py-2 rounded inline-block mb-1 cursor-default" title="You've reached your limit of <%= limit %> <%= "workspace".pluralize(limit) %>">New workspace</span>
+<% else %>
+  <%= link_to "New workspace", new_workspace_path, class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 inline-block mb-1" %>
+<% end %>
+<p class="text-sm text-gray-500 mb-4">
+  <%= @workspaces.size %><%= limit.present? ? " / #{limit}" : "" %> workspaces used
+</p>
 
 <table class="table-auto w-full">
   <thead>

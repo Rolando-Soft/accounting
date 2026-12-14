@@ -129,6 +129,9 @@
         </div>
       </div>
       <%= link_to "Workspaces", workspaces_path, class: "text-white font-semibold hover:text-blue-300" %>
+      <% if Current.user&.admin? %>
+        <%= link_to "Users", users_path, class: "text-white font-semibold hover:text-blue-300" %>
+      <% end %>
 
       <% if Current.workspace %>
         <div class="relative ml-auto" data-controller="dropdown" data-action="click@document->dropdown#closeIfOutside">
@@ -137,10 +140,22 @@
             <%= Current.workspace.name %> ▾
           </button>
           <div data-dropdown-target="menu" class="hidden absolute right-0 z-10 bg-white border rounded shadow w-48 mt-1">
-            <% Workspace.order(:name).each do |workspace| %>
+            <% Current.user.workspaces.order(:name).each do |workspace| %>
               <%= button_to workspace.name, switch_workspace_path(workspace), method: :post,
                     class: "w-full text-left px-3 py-2 hover:bg-gray-100 bg-transparent border-0 cursor-pointer text-gray-800 #{"font-bold" if workspace == Current.workspace}" %>
             <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if Current.user %>
+        <div class="relative" data-controller="dropdown" data-action="click@document->dropdown#closeIfOutside">
+          <button type="button" data-action="click->dropdown#toggle"
+                  class="text-white font-semibold bg-gray-700 px-3 py-1 rounded hover:bg-gray-600">
+            <%= Current.user.email_address %> ▾
+          </button>
+          <div data-dropdown-target="menu" class="hidden absolute right-0 z-10 bg-white border rounded shadow w-48 mt-1">
+            <%= link_to "Change password", edit_password_change_path, class: "block px-3 py-2 hover:bg-gray-100 text-gray-800" %>
           </div>
         </div>
       <% end %>

@@ -17,6 +17,20 @@ module ActiveSupport
     teardown { Current.reset }
 
     # Add more helper methods to be used by all tests here...
+
+    # Wipes every record in the app, in FK-safe order. Used by tests that
+    # simulate "no User exists yet" (e.g. the one-time setup flow) — plain
+    # User.delete_all isn't enough once Workspace (and everything under it)
+    # has a required, FK-enforced belongs_to :user.
+    def delete_all_records!
+      Entry.delete_all
+      JournalTransaction.unscoped.delete_all
+      Account.unscoped.delete_all
+      Project.unscoped.delete_all
+      Session.delete_all
+      Workspace.delete_all
+      User.delete_all
+    end
   end
 end
 

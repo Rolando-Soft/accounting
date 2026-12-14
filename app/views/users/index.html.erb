@@ -1,0 +1,37 @@
+<% content_for :title, "Users" %>
+<h1 class="text-2xl font-bold mb-6">Users</h1>
+
+<% if notice.present? %>
+  <p class="text-green-600 mb-4"><%= notice %></p>
+<% end %>
+<% if alert.present? %>
+  <p class="text-red-600 mb-4"><%= alert %></p>
+<% end %>
+
+<%= link_to "New user", new_user_path, class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 inline-block mb-4" %>
+
+<table class="table-auto w-full">
+  <thead>
+    <tr>
+      <th class="border border-blue-300 px-3 py-2 text-left">Email</th>
+      <th class="border border-blue-300 px-3 py-2 text-left">Role</th>
+      <th class="border border-blue-300 px-3 py-2 text-right">Workspaces</th>
+      <th class="border border-blue-300 px-3 py-2"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr class="border border-gray-300">
+        <td class="border border-blue-300 px-3 py-2"><%= user.email_address %></td>
+        <td class="border border-blue-300 px-3 py-2"><%= user.admin? ? "Admin" : "User" %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right">
+          <%= user.workspaces.count %><%= user.workspace_limit.nil? ? "" : " / #{user.workspace_limit}" %>
+        </td>
+        <td class="border border-blue-300 px-3 py-2 text-center space-x-3">
+          <%= link_to "Invite link", user_path(user), class: "text-blue-600 hover:underline" %>
+          <%= link_to "Edit", edit_user_path(user), class: "text-blue-600 hover:underline" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

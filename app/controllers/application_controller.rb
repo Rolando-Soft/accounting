@@ -7,7 +7,9 @@ class ApplicationController < ActionController::Base
 
   private
   def set_current_workspace
-    Current.workspace = Workspace.find_by(id: session[:workspace_id]) || Workspace.order(:id).first
+    return unless Current.user
+
+    Current.workspace = Current.user.workspaces.find_by(id: session[:workspace_id]) || Current.user.workspaces.order(:id).first
     session[:workspace_id] = Current.workspace&.id
   end
 end
