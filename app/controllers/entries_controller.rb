@@ -70,7 +70,7 @@ class EntriesController < ApplicationController
     session[:register_account_id] = @account&.id
 
     @view_filter = normalize_view_filter(source_params[:view_filter])
-    @selected_statuses = Array(source_params[:statuses]).presence || STATUSES
+    @selected_statuses = Array(source_params[:statuses]).presence || (STATUSES - [ "reconciled" ])
     @statement_balance = source_params[:statement_balance].presence&.delete(",")&.to_d || 0
     @projects = Project.order(:name)
     @project = @projects.find_by(id: source_params[:project_id])
