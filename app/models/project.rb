@@ -2,6 +2,7 @@ class Project < ApplicationRecord
   include WorkspaceScoped
 
   has_many :entries, dependent: :restrict_with_error
+  has_many :journal_template_lines, dependent: :restrict_with_error
 
   enum :status, { active: 0, archived: 1 }
 

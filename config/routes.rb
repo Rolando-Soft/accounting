@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   end
   resources :accounts, except: :show
   resources :projects, except: :show
+  resources :journal_templates, except: :show
   resources :workspaces, except: :show do
     member do
       post :switch

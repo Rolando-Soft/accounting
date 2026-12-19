@@ -1,0 +1,49 @@
+<%
+  line = line_form.object
+
+  selectable_accounts = Account.ordered_by_type.postable.active.to_a
+  if line.account_id && selectable_accounts.none? { |a| a.id == line.account_id }
+    selectable_accounts << Account.find_by(id: line.account_id)
+    selectable_accounts.compact!
+  end
+
+  selectable_projects = Project.order(:name).to_a
+  if line.project_id && selectable_projects.none? { |p| p.id == line.project_id }
+    selectable_projects << Project.find_by(id: line.project_id)
+    selectable_projects.compact!
+  end
+
+  amount_value = line.amount.present? ? number_with_precision(line.amount, precision: 2, delimiter: ",") : nil
+%>
+<div class="grid grid-cols-[2fr_2fr_1.5fr_5rem_1fr_2rem] gap-2 items-center mb-2" data-journal-form-target="row">
+  <div class="relative" data-controller="account-combobox">
+    <%= line_form.collection_select :account_id, selectable_accounts, :id, :label_with_type, { prompt: "Select Account" }, class: "hidden",
+          data: { "account-combobox-target": "select" } %>
+    <input type="text" class="border rounded px-3 py-2 w-full" placeholder="Select Account" autocomplete="off"
+          data-account-combobox-target="input"
+          data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.down->account-combobox#moveNext keydown.up->account-combobox#movePrevious keydown.enter->account-combobox#selectActive keydown.esc->account-combobox#closeOnEscape" />
+    <ul class="hidden absolute z-10 bg-white border rounded shadow w-full mt-1 max-h-60 overflow-auto" data-account-combobox-target="list"></ul>
+  </div>
+
+  <%= line_form.text_field :description, class: "border rounded px-3 py-2 w-full" %>
+
+  <%= line_form.collection_select :project_id, selectable_projects, :id, :label, { include_blank: true },
+        class: "border rounded px-3 py-2 w-full" %>
+
+  <%= line_form.select :entry_type, [ [ "DB", "debit" ], [ "CR", "credit" ] ], {}, class: "border rounded px-2 py-2 w-full" %>
+
+  <%= line_form.text_field :amount, value: amount_value, placeholder: "—",
+        class: "border rounded px-3 py-2 w-full text-right tabular-nums",
+        data: { action: "blur->journal-form#reformat" } %>
+
+  <button type="button"
+        class="inline-flex items-center justify-center w-8 h-8 text-gray-400 hover:text-red-600 focus:text-red-600 rounded transition-colors"
+        title="Delete line" data-action="click->journal-form#remove">
+    <%= render "shared/trash_icon" %>
+  </button>
+
+  <% if line.persisted? %>
+    <%= line_form.hidden_field :id %>
+    <%= line_form.hidden_field :_destroy, value: "0" %>
+  <% end %>
+</div>

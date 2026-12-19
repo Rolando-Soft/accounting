@@ -8,6 +8,7 @@ class Account < ApplicationRecord
   has_many :children, class_name: "Account", foreign_key: :parent_id, inverse_of: :parent
 
   has_many :entries, dependent: :destroy
+  has_many :journal_template_lines, dependent: :restrict_with_error
   has_many :journal_transactions, through: :entries
 
   enum :account_type, { asset: 0, liability: 1, income: 2, expense: 3, equity: 4 }

@@ -23,6 +23,8 @@ module ActiveSupport
     # User.delete_all isn't enough once Workspace (and everything under it)
     # has a required, FK-enforced belongs_to :user.
     def delete_all_records!
+      JournalTemplateLine.delete_all
+      JournalTemplate.unscoped.delete_all
       Entry.delete_all
       JournalTransaction.unscoped.delete_all
       Account.unscoped.delete_all

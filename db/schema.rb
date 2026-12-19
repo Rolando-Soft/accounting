@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_19_145552) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_19_170000) do
   create_table "accounts", force: :cascade do |t|
     t.string "name"
     t.integer "account_type"
@@ -42,6 +42,34 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_145552) do
     t.index ["reconciliation_status"], name: "index_entries_on_reconciliation_status"
     t.check_constraint "amount > 0", name: "entries_amount_positive"
     t.check_constraint "entry_type IN (0, 1)", name: "entries_entry_type_valid"
+  end
+
+  create_table "journal_template_lines", force: :cascade do |t|
+    t.integer "journal_template_id", null: false
+    t.integer "account_id", null: false
+    t.integer "project_id"
+    t.integer "entry_type", null: false
+    t.decimal "amount", precision: 19, scale: 4
+    t.string "description"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_journal_template_lines_on_account_id"
+    t.index ["journal_template_id"], name: "index_journal_template_lines_on_journal_template_id"
+    t.index ["project_id"], name: "index_journal_template_lines_on_project_id"
+    t.check_constraint "amount IS NULL OR amount > 0", name: "journal_template_lines_amount_positive"
+    t.check_constraint "entry_type IN (0, 1)", name: "journal_template_lines_entry_type_valid"
+  end
+
+  create_table "journal_templates", force: :cascade do |t|
+    t.integer "workspace_id", null: false
+    t.string "name", null: false
+    t.string "payee"
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workspace_id", "name"], name: "index_journal_templates_on_workspace_id_and_name", unique: true
+    t.index ["workspace_id"], name: "index_journal_templates_on_workspace_id"
   end
 
   create_table "journal_transactions", force: :cascade do |t|
@@ -100,6 +128,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_145552) do
   add_foreign_key "entries", "accounts", on_delete: :restrict
   add_foreign_key "entries", "journal_transactions", on_delete: :restrict
   add_foreign_key "entries", "projects", on_delete: :restrict
+  add_foreign_key "journal_template_lines", "accounts", on_delete: :restrict
+  add_foreign_key "journal_template_lines", "journal_templates", on_delete: :cascade
+  add_foreign_key "journal_template_lines", "projects", on_delete: :restrict
+  add_foreign_key "journal_templates", "workspaces"
   add_foreign_key "journal_transactions", "workspaces"
   add_foreign_key "projects", "workspaces"
   add_foreign_key "sessions", "users"

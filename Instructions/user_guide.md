@@ -32,6 +32,7 @@ Once signed in, a dark navigation bar runs across the top of every page:
 | **Accounts** | Your chart of accounts |
 | **Projects** | Your list of projects, for tagging activity across accounts (see §3) |
 | **Journal Transactions** | A flat list of every transaction, with its own entry form |
+| **Templates** | Saved, repeatable journal entries you can start a new transaction from (see §4.5) |
 | **Reports** | Balance sheet, income statement, cash flow, project reports, and more — opens as a dropdown menu so you can jump straight to a specific report |
 | **Workspaces** | Switching between, and managing, separate sets of books |
 | **Users** | Admins only — inviting other people and setting their workspace limits (see §8) |
@@ -149,6 +150,15 @@ Click any row to edit that transaction, or **Delete transaction** on the edit fo
 ### 4.4 Editing a reconciled transaction
 
 If a transaction includes an entry that's already been **reconciled** (finalized against a bank statement — see §5), the form shows a warning banner. Saving a change or deleting the transaction will prompt you to confirm, since it affects a balance you've already locked in through reconciliation.
+
+### 4.5 Templates for repeatable entries
+
+A **template** saves the accounts, sides (DB/CR), notes, projects, payee and description of an entry you make again and again (rent, payroll, a subscription), so you only fill in the date and any amounts that change.
+
+- **Creating one:** open **Templates** in the navigation bar and click **New template**, or open an existing transaction and click **Save as template** (it copies that transaction's lines, amounts included — name it and adjust before saving). A template needs a name and at least two lines.
+- **Amounts are optional per line.** Fill one in for a fixed amount (rent) or leave it blank for a variable one (utilities). If every line has an amount, they must balance.
+- **Using one:** on **New Journal Entry**, pick it from the **Use template** menu. The form is prefilled with today's date; review it, fill in any blank amounts, and submit as usual. When you start from a register account (§4.2), that account's row stays locked and its amount is computed for you.
+- **Scope:** templates belong to the workspace they were created in (§7); they don't appear in your other workspaces or to other users. An account or project that a template uses can't be deleted until the template is changed or removed.
 
 ---
 

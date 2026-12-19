@@ -2,4 +2,18 @@
 
 <h1 class="text-2xl font-bold text-gray-900 mb-6">New Journal Entry</h1>
 
+<% if @journal_templates.present? %>
+  <%= form_with url: new_journal_transaction_path, method: :get, class: "mb-6 flex items-end gap-2" do |template_form| %>
+    <%= hidden_field_tag :register_account_id, @register_account_id if @register_account_id %>
+    <%= hidden_field_tag :return_to, @return_to if @return_to %>
+    <div>
+      <%= template_form.label :template_id, "Use template", class: "block text-sm font-medium text-gray-500 mb-2" %>
+      <%= select_tag :template_id, options_from_collection_for_select(@journal_templates, :id, :name, @selected_template&.id),
+            include_blank: "None", class: "border rounded px-3 py-2 w-64",
+            onchange: "this.form.requestSubmit()" %>
+    </div>
+    <%= link_to "Manage templates", journal_templates_path, class: "text-sm text-blue-600 hover:underline pb-2.5" %>
+  <% end %>
+<% end %>
+
 <%= render "form", journal_transaction: @journal_transaction %>

@@ -123,6 +123,10 @@
       <% end %>
 
       <div class="flex items-center gap-4 ml-auto">
+        <% if journal_transaction.persisted? %>
+          <%= link_to "Save as template", new_journal_template_path(from_transaction_id: journal_transaction.id),
+                class: "inline-flex items-center border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:bg-gray-50" %>
+        <% end %>
         <%= link_to "Cancel", @return_to.presence || journal_transactions_path,
               class: "inline-flex items-center border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:bg-gray-50",
               data: { "journal-form-target": "cancelLink" } %>
