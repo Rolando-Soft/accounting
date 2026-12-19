@@ -35,6 +35,19 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to accounts_url
   end
 
+  test "index still lists an inactive account" do
+    get accounts_url
+
+    assert_match accounts(:inactive_checking).name, response.body
+  end
+
+  test "should flag an account inactive" do
+    patch account_url(@account), params: { account: { account_type: @account.account_type, description: @account.description, name: @account.name, active: "0" } }
+
+    assert_redirected_to accounts_url
+    assert_not @account.reload.active?
+  end
+
   test "should destroy account" do
     assert_difference("Account.count", -1) do
       delete account_url(@account)

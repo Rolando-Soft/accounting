@@ -38,6 +38,22 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_match "42.17", response.body
   end
 
+  test "index excludes inactive accounts from the account switcher" do
+    inactive = Account.create!(name: "Old Savings", account_type: :asset, cash_flow_category: :cash, active: false)
+
+    get entries_url, params: { account_id: @account.id }
+
+    assert_select "select#account_id option[value='#{inactive.id}']", count: 0
+  end
+
+  test "index still offers the currently selected account even if it's inactive" do
+    @account.update!(active: false)
+
+    get entries_url, params: { account_id: @account.id }
+
+    assert_select "select#account_id option[value='#{@account.id}']", count: 1
+  end
+
   test "reconcile clears the statement balance from the redirect so the button doesn't stay enabled" do
     return_to = "/entries?account_id=#{@account.id}&statement_balance=100.00"
 

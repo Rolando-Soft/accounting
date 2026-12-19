@@ -63,11 +63,17 @@ class EntriesController < ApplicationController
   # visible entries) from a params-like hash, so index and the
   # turbo_stream branch of update share one source of truth.
   def load_register(source_params)
-    @accounts = Account.where(account_type: REGISTER_ACCOUNT_TYPES).postable.ordered_by_cash_flow_category
-    @account = @accounts.find_by(id: source_params[:account_id]) ||
-      @accounts.find_by(id: session[:register_account_id]) ||
-      @accounts.first
+    accounts = Account.where(account_type: REGISTER_ACCOUNT_TYPES).postable.ordered_by_cash_flow_category
+    @account = accounts.find_by(id: source_params[:account_id]) ||
+      accounts.find_by(id: session[:register_account_id]) ||
+      accounts.active.first
     session[:register_account_id] = @account&.id
+
+    # The switcher only offers active accounts, but the currently selected
+    # one stays in the list even if it's since been flagged inactive, so an
+    # account already in view (by session or explicit param) doesn't vanish
+    # out from under you or get silently swapped for another one.
+    @accounts = accounts.select { |account| account.active? || account == @account }
 
     @view_filter = normalize_view_filter(source_params[:view_filter])
     @selected_statuses = Array(source_params[:statuses]).presence || (STATUSES - [ "reconciled" ])

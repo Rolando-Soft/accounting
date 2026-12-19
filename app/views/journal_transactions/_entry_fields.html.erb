@@ -3,10 +3,11 @@
   debit_value = entry.debit_amount || (entry.debit? ? number_with_precision(entry.amount, precision: 2, delimiter: ",") : nil)
   credit_value = entry.credit_amount || (entry.credit? ? number_with_precision(entry.amount, precision: 2, delimiter: ",") : nil)
 
-  # Parent accounts can't hold entries (see Entry#account_must_not_have_children),
-  # except an entry's own already-selected account, kept so editing an older
-  # entry never silently loses its account.
-  selectable_accounts = Account.ordered_by_type.postable.to_a
+  # Parent accounts can't hold entries (see Entry#account_must_not_have_children)
+  # and inactive accounts are hidden from new picks, except an entry's own
+  # already-selected account, kept so editing an older entry never silently
+  # loses its account.
+  selectable_accounts = Account.ordered_by_type.postable.active.to_a
   if entry.account_id && selectable_accounts.none? { |a| a.id == entry.account_id }
     selectable_accounts << Account.find_by(id: entry.account_id)
     selectable_accounts.compact!

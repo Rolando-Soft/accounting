@@ -90,9 +90,21 @@
   </div>
 
   <div class="mb-4">
+    <label class="flex items-center gap-2">
+      <%= form.check_box :active, class: "rounded border-gray-300 focus:ring focus:ring-blue-300" %>
+      <span class="text-gray-700 font-semibold">Active (uncheck to hide from account pickers; history and reports are unaffected)</span>
+    </label>
+  </div>
+
+  <div class="mb-4">
     <%= form.label :parent_id, "Parent account", class: "block text-gray-700 font-semibold mb-1" %>
     <div class="relative" data-controller="account-combobox">
-      <%= form.collection_select :parent_id, Account.parents.where.not(id: account.id).ordered_by_type, :id, :label_with_type, { include_blank: "None (top-level)" }, class: "hidden", data: { "account-combobox-target": "select" } %>
+      <% parent_options = Account.parents.where.not(id: account.id).ordered_by_type.active.to_a %>
+      <% if account.parent_id.present? && parent_options.none? { |a| a.id == account.parent_id } %>
+        <% parent_options << Account.find_by(id: account.parent_id) %>
+        <% parent_options.compact! %>
+      <% end %>
+      <%= form.collection_select :parent_id, parent_options, :id, :label_with_type, { include_blank: "None (top-level)" }, class: "hidden", data: { "account-combobox-target": "select" } %>
       <input type="text" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring focus:border-blue-300" placeholder="None (top-level)" autocomplete="off"
             data-account-combobox-target="input"
             data-action="input->account-combobox#search focus->account-combobox#open blur->account-combobox#close keydown.down->account-combobox#moveNext keydown.up->account-combobox#movePrevious keydown.enter->account-combobox#selectActive keydown.esc->account-combobox#closeOnEscape" />

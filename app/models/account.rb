@@ -51,6 +51,14 @@ class Account < ApplicationRecord
   # never show up there by mistake.
   scope :parents, -> { where(is_parent: true) }
 
+  # Accounts not flagged inactive — used only by the pickers that select an
+  # account for *new* activity (register switcher, journal transaction entry
+  # rows, parent-account picker). Reports and the Accounts management list
+  # intentionally ignore this scope: an inactive account keeps its full
+  # history and must stay reportable and manageable, it's just hidden from
+  # being picked for something new.
+  scope :active, -> { where(active: true) }
+
   # The accounts the Cash Flow Statement treats as cash itself (vs. an asset
   # whose cash_flow_category tracks its own cash effect, e.g. investments or
   # receivables) — an Asset account whose cash_flow_category is "cash".

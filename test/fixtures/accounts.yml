@@ -15,3 +15,11 @@ two:
   cash_flow_category: 0
   workspace: one
 
+inactive_checking:
+  name: Old Checking
+  account_type: 0
+  description: MyString
+  cash_flow_category: 0
+  active: false
+  workspace: one
+

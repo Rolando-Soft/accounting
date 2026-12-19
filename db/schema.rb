@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_13_210935) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_19_145552) do
   create_table "accounts", force: :cascade do |t|
     t.string "name"
     t.integer "account_type"
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_210935) do
     t.integer "parent_id"
     t.integer "workspace_id", null: false
     t.boolean "is_parent", default: false, null: false
+    t.boolean "active", default: true, null: false
     t.index ["parent_id"], name: "index_accounts_on_parent_id"
     t.index ["workspace_id"], name: "index_accounts_on_workspace_id"
   end

@@ -98,6 +98,16 @@ class AccountTest < ActiveSupport::TestCase
     assert_includes account.errors[:is_parent], "can't be set — this account already has entries posted to it; move or delete them first"
   end
 
+  test "defaults to active" do
+    account = Account.new(name: "Petty Cash", account_type: :asset, cash_flow_category: :operating)
+    assert account.active?
+  end
+
+  test "active scope excludes accounts flagged inactive" do
+    assert_includes Account.active, accounts(:one)
+    assert_not_includes Account.active, accounts(:inactive_checking)
+  end
+
   test "cannot delete account with associated journal transactions" do
     account = Account.create!(name: "Bank", account_type: :asset, cash_flow_category: :operating)
     exp_account = Account.create!(name: "Expense", account_type: :expense, cash_flow_category: :operating)
