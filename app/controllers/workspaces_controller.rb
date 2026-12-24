@@ -49,10 +49,27 @@ class WorkspacesController < ApplicationController
   def switch
     workspace = Current.user.workspaces.find(params[:id])
     session[:workspace_id] = workspace.id
-    redirect_back fallback_location: root_path, notice: "Switched to #{workspace.name}."
+    redirect_to after_switch_location, notice: "Switched to #{workspace.name}."
   end
 
   private
+  # Back to the page the switch was made from — unless that page was a
+  # single record (/budgets/1/edit, /journal_transactions/5/edit, ...). Ids
+  # are per-workspace data, so the same URL in the newly active workspace
+  # would be a 404; fall back to that record type's list instead.
+  def after_switch_location
+    referer = url_from(request.referer)
+    return root_path unless referer
+
+    path = URI.parse(referer).path
+    collection = path.sub(%r{/\d+(/.*)?\z}, "")
+    return referer if collection == path
+
+    collection.presence || root_path
+  rescue URI::InvalidURIError
+    root_path
+  end
+
   def set_workspace
     @workspace = Current.user.workspaces.find(params[:id])
   end

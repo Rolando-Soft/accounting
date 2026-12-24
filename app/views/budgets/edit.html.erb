@@ -1,0 +1,108 @@
+<p class="text-green-600 mb-4"><%= notice %></p>
+<% content_for :title, "#{@budget.year} budget" %>
+
+<div class="flex items-center justify-between mb-2">
+  <h1 class="text-2xl font-bold"><%= @budget.year %> budget</h1>
+  <%= link_to "All budgets", budgets_path, class: "text-blue-600 hover:underline" %>
+</div>
+<p class="text-sm text-gray-500 mb-4">
+  Enter planned amounts per month; blank means unbudgeted. Income and expense accounts are planned totals.
+  Liability accounts (credit cards, loans) are planned <strong>payments</strong> — what you intend to pay down each month, not new charges. Savings accounts are planned <strong>deposits</strong>; choose which asset and liability accounts appear under <strong>Budgets ▾ → Budget accounts</strong>.
+  <strong>Fill</strong> copies January across the year. Loan interest belongs on its own expense account. <strong>Available to allocate</strong> is income minus expenses, debt payments and savings, per month and for the year.
+</p>
+
+<% if @budget.errors.any? %>
+  <ul class="text-red-600 mb-4 list-disc pl-5">
+    <% @budget.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @budget, class: "mb-6" do |form| %>
+  <%# The grid scrolls inside its own box (both axes) so the header and the
+      "Available to allocate" row can stick to its top; sticky offsets are
+      measured against this box, not the page. Header cells are h-10, so the
+      Available row sticks at top-[2.4rem], tucked 1-2px under them so no row shows through a subpixel seam. %>
+  <%# isolate: keeps the sticky cells' z-indexes inside the grid so nav dropdowns (z-20) open above them. %>
+  <div class="isolate overflow-auto max-h-[70vh] mb-4">
+    <table class="table-auto w-full" data-controller="budget-summary" data-action="input->budget-summary#recompute">
+      <thead>
+        <tr>
+          <th class="sticky top-0 left-0 z-40 h-10 bg-gray-50 border-b border-gray-200 px-3 text-left text-sm font-medium text-gray-500">Account</th>
+          <% (1..12).each do |month| %>
+            <th class="sticky top-0 z-30 h-10 bg-gray-50 border-b border-gray-200 px-1 text-right text-sm font-medium text-gray-500 pr-3"><%= Date::ABBR_MONTHNAMES[month] %></th>
+          <% end %>
+          <th class="sticky top-0 z-30 h-10 bg-gray-50 border-b border-gray-200 px-3 text-right text-sm font-medium text-gray-500">Total</th>
+          <th class="sticky top-0 z-30 h-10 bg-gray-50 border-b border-gray-200 px-3"></th>
+        </tr>
+        <% [ [ "income", "Total income" ], [ "expense", "Total expenses" ], [ "liability", "Total debt payments" ], [ "asset", "Total savings" ] ].each do |kind, label| %>
+          <tr>
+            <td class="sticky left-0 z-10 bg-white px-3 py-1 whitespace-nowrap text-sm font-medium text-gray-500"><%= label %></td>
+            <% (1..12).each do |month| %>
+              <td class="px-1 py-1"><div class="px-2 text-right tabular-nums text-sm text-gray-400" data-budget-summary-target="cell" data-kind="<%= kind %>" data-month="<%= month %>">—</div></td>
+            <% end %>
+            <td class="px-3 py-1 text-right tabular-nums text-sm" data-budget-summary-target="cell" data-kind="<%= kind %>" data-month="total">—</td>
+            <td></td>
+          </tr>
+        <% end %>
+        <tr>
+          <td class="sticky top-[2.4rem] left-0 z-30 bg-white border-y border-gray-300 px-3 py-1 whitespace-nowrap font-bold">Available to allocate</td>
+          <% (1..12).each do |month| %>
+            <td class="sticky top-[2.4rem] z-20 bg-white border-y border-gray-300 px-1 py-1"><div class="px-2 text-right tabular-nums font-bold text-gray-400" data-budget-summary-target="cell" data-kind="net" data-month="<%= month %>">$0.00</div></td>
+          <% end %>
+          <td class="sticky top-[2.4rem] z-20 bg-white border-y border-gray-300 px-3 py-1 text-right tabular-nums font-bold text-gray-400" data-budget-summary-target="cell" data-kind="net" data-month="total">$0.00</td>
+          <td class="sticky top-[2.4rem] z-20 bg-white border-y border-gray-300"></td>
+        </tr>
+        <tr>
+          <td colspan="15" class="px-3 py-1 text-sm text-red-600" data-budget-summary-target="status"></td>
+        </tr>
+      </thead>
+      <% Budget::BUDGETABLE_TYPES.each do |type| %>
+        <% rows = @budget.grid_rows(type, @accounts) %>
+        <% next if rows.empty? %>
+        <tbody class="divide-y divide-gray-100">
+          <tr class="bg-gray-100">
+            <th colspan="15" class="py-2 text-left">
+              <%# Heading text sticks to the left edge so it stays in view while the grid scrolls sideways. %>
+              <div class="sticky left-0 w-max px-3"><%= Budget::GRID_HEADINGS[type] %></div>
+            </th>
+          </tr>
+          <% rows.each do |row| %>
+            <% account = row[:account] %>
+            <% unless row[:leaf] %>
+              <tr>
+                <td colspan="15" class="bg-gray-50 py-1 font-semibold whitespace-nowrap">
+                  <div class="sticky left-0 w-max pr-3" style="padding-left: <%= 0.75 + row[:depth] * 1.5 %>rem"><%= account.name %></div>
+                </td>
+              </tr>
+              <% next %>
+            <% end %>
+            <tr data-controller="budget-row">
+              <td class="sticky left-0 z-10 bg-white px-3 py-1 whitespace-nowrap" style="padding-left: <%= 0.75 + row[:depth] * 1.5 %>rem"><%= account.name %></td>
+              <% (1..12).each do |month| %>
+                <% value = @amounts.dig(account.id, month) %>
+                <td class="px-1 py-1">
+                  <input type="text" inputmode="decimal" name="amounts[<%= account.id %>][<%= month %>]"
+                         value="<%= value && number_with_precision(value, precision: 2, delimiter: ",") %>"
+                         data-budget-type="<%= account.account_type %>" data-budget-month="<%= month %>"
+                         data-budget-row-target="month" data-action="input->budget-row#recompute"
+                         aria-label="<%= account.name %> <%= Date::MONTHNAMES[month] %>"
+                         class="w-24 border border-gray-300 rounded px-2 py-1 text-right tabular-nums focus:ring-blue-300">
+                </td>
+              <% end %>
+              <td class="px-3 py-1 text-right tabular-nums font-medium whitespace-nowrap" data-budget-row-target="total">—</td>
+              <td class="px-3 py-1">
+                <button type="button" data-action="budget-row#fill" title="Copy January's amount to every month"
+                        class="border border-gray-300 text-gray-700 px-2 py-1 rounded hover:bg-gray-50 text-sm">Fill</button>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      <% end %>
+    </table>
+  </div>
+
+  <div class="flex items-center justify-end gap-2">
+    <%= link_to "Cancel", budgets_path, class: "border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:bg-gray-50" %>
+    <%= form.submit "Save budget", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 cursor-pointer" %>
+  </div>
+<% end %>

@@ -10,6 +10,7 @@ class Workspace < ApplicationRecord
   has_many :journal_transactions
   has_many :projects
   has_many :journal_templates
+  has_many :budgets
 
   validates :name, presence: true, uniqueness: { scope: :user_id }
 
@@ -38,6 +39,8 @@ class Workspace < ApplicationRecord
       journal_transaction_ids = JournalTransaction.unscoped.where(workspace_id: id).select(:id)
       JournalTemplateLine.where(journal_template_id: JournalTemplate.unscoped.where(workspace_id: id).select(:id)).delete_all
       JournalTemplate.unscoped.where(workspace_id: id).delete_all
+      BudgetLine.where(budget_id: Budget.unscoped.where(workspace_id: id).select(:id)).delete_all
+      Budget.unscoped.where(workspace_id: id).delete_all
       Entry.where(journal_transaction_id: journal_transaction_ids).delete_all
       JournalTransaction.unscoped.where(workspace_id: id).delete_all
       Account.unscoped.where(workspace_id: id).delete_all

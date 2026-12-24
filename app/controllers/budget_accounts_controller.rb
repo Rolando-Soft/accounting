@@ -1,0 +1,20 @@
+# One screen to choose which asset and liability accounts a budget can hold
+# lines for (Account#budgeted). Income and expense accounts are always
+# budgetable, so they aren't listed.
+class BudgetAccountsController < ApplicationController
+  TYPES = %w[asset liability].freeze
+
+  def index
+    leaves = Account.postable.where(account_type: TYPES).to_a
+    @rows = TYPES.index_with { |type| Budget.tree_rows(type, leaves) }
+    @line_counts = BudgetLine.where(account_id: leaves.map(&:id)).group(:account_id).count
+  end
+
+  def update
+    ids = Array(params[:budgeted_ids]).reject(&:blank?).map(&:to_i)
+    scope = Account.postable.where(account_type: TYPES)
+    scope.where(id: ids).update_all(budgeted: true)
+    scope.where.not(id: ids).update_all(budgeted: false)
+    redirect_to budget_accounts_path, notice: "Budget accounts saved."
+  end
+end

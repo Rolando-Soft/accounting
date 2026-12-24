@@ -13,6 +13,12 @@ application.register("account-type-fields", AccountTypeFieldsController)
 import BarChartController from "./bar_chart_controller"
 application.register("bar-chart", BarChartController)
 
+import BudgetRowController from "./budget_row_controller"
+application.register("budget-row", BudgetRowController)
+
+import BudgetSummaryController from "./budget_summary_controller"
+application.register("budget-summary", BudgetSummaryController)
+
 import CancelOnEscapeController from "./cancel_on_escape_controller"
 application.register("cancel-on-escape", CancelOnEscapeController)
 

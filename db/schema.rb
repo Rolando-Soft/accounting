@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_19_170000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_21_120000) do
   create_table "accounts", force: :cascade do |t|
     t.string "name"
     t.integer "account_type"
@@ -22,8 +22,32 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_170000) do
     t.integer "workspace_id", null: false
     t.boolean "is_parent", default: false, null: false
     t.boolean "active", default: true, null: false
+    t.boolean "budgeted", default: false, null: false
     t.index ["parent_id"], name: "index_accounts_on_parent_id"
     t.index ["workspace_id"], name: "index_accounts_on_workspace_id"
+  end
+
+  create_table "budget_lines", force: :cascade do |t|
+    t.integer "budget_id", null: false
+    t.integer "account_id", null: false
+    t.integer "month", null: false
+    t.decimal "amount", precision: 19, scale: 4, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_budget_lines_on_account_id"
+    t.index ["budget_id", "account_id", "month"], name: "index_budget_lines_on_budget_id_and_account_id_and_month", unique: true
+    t.index ["budget_id"], name: "index_budget_lines_on_budget_id"
+    t.check_constraint "amount >= 0", name: "budget_lines_amount_non_negative"
+    t.check_constraint "month BETWEEN 1 AND 12", name: "budget_lines_month_valid"
+  end
+
+  create_table "budgets", force: :cascade do |t|
+    t.integer "workspace_id", null: false
+    t.integer "year", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workspace_id", "year"], name: "index_budgets_on_workspace_id_and_year", unique: true
+    t.index ["workspace_id"], name: "index_budgets_on_workspace_id"
   end
 
   create_table "entries", force: :cascade do |t|
@@ -125,6 +149,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_170000) do
 
   add_foreign_key "accounts", "accounts", column: "parent_id"
   add_foreign_key "accounts", "workspaces"
+  add_foreign_key "budget_lines", "accounts", on_delete: :restrict
+  add_foreign_key "budget_lines", "budgets", on_delete: :cascade
+  add_foreign_key "budgets", "workspaces"
   add_foreign_key "entries", "accounts", on_delete: :restrict
   add_foreign_key "entries", "journal_transactions", on_delete: :restrict
   add_foreign_key "entries", "projects", on_delete: :restrict

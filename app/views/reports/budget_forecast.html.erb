@@ -1,0 +1,73 @@
+<% content_for :title, "Budget Forecast" %>
+<h1 class="text-2xl font-bold mb-2">Budget Forecast</h1>
+<p class="text-sm text-gray-500 mb-6">Projected year-end: completed months at actual; the current and later months at the larger of actual and budget.</p>
+
+<%= render "reports/budget_filters", url: budget_forecast_path %>
+
+<table class="table-auto w-full mb-6">
+  <thead>
+    <tr>
+      <th class="border border-blue-300 px-3 py-2 text-left whitespace-nowrap">Account</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Annual budget</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Actual to date</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Still expected</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Projected year-end</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Vs. budget</th>
+    </tr>
+  </thead>
+  <% @sections.each do |section| %>
+    <tbody>
+      <tr class="bg-gray-100">
+        <th colspan="6" class="border border-blue-300 px-3 py-2 text-left"><%= section[:label] %></th>
+      </tr>
+      <% section[:rows].each do |row| %>
+        <% next unless budget_row_visible?(row, hide_zero: @hide_zero_balances, show_children: @show_children) %>
+        <% budget, to_date, projected = row[:values].values_at(:budget, :to_date, :projected) %>
+        <tr>
+          <td class="border border-blue-300 px-3 py-2" style="padding-left: <%= 0.75 + row[:depth] * 1.5 %>rem">
+            <%= link_to row[:account].name, account_ledger_path(account_id: row[:account].id), class: "text-blue-600 hover:underline" %>
+          </td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(budget) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(to_date) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(projected - to_date) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums font-bold"><%= number_to_currency(projected) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class(section[:type], projected - budget) %>"><%= signed_currency(projected - budget) %></td>
+        </tr>
+      <% end %>
+      <% budget, to_date, projected = section[:totals].values_at(:budget, :to_date, :projected) %>
+      <tr class="font-bold">
+        <td class="border border-blue-300 px-3 py-2">Total <%= section[:label] %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(budget) %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(to_date) %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(projected - to_date) %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(projected) %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class(section[:type], projected - budget) %>"><%= signed_currency(projected - budget) %></td>
+      </tr>
+    </tbody>
+  <% end %>
+  <% income, expense = @sections.first[:totals], @sections.second[:totals] %>
+  <% net_budget = income[:budget] - expense[:budget] %>
+  <% net_projected = income[:projected] - expense[:projected] %>
+  <tbody>
+    <tr class="font-bold border-t-4 border-gray-400">
+      <td class="border border-blue-300 px-3 py-2">Net (Income − Expense)</td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(net_budget) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(income[:to_date] - expense[:to_date]) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(net_projected - (income[:to_date] - expense[:to_date])) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(net_projected) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class("income", net_projected - net_budget) %>"><%= signed_currency(net_projected - net_budget) %></td>
+    </tr>
+    <% outflow = @sections.drop(2).map { |section| section[:totals] } %>
+    <% left_budget = net_budget - outflow.sum { |t| t[:budget] } %>
+    <% left_to_date = income[:to_date] - expense[:to_date] - outflow.sum { |t| t[:to_date] } %>
+    <% left_projected = net_projected - outflow.sum { |t| t[:projected] } %>
+    <tr class="font-bold">
+      <td class="border border-blue-300 px-3 py-2">Left after debt payments and savings</td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(left_budget) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(left_to_date) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(left_projected - left_to_date) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(left_projected) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class("income", left_projected - left_budget) %>"><%= signed_currency(left_projected - left_budget) %></td>
+    </tr>
+  </tbody>
+</table>

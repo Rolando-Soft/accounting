@@ -1,0 +1,40 @@
+<p class="text-green-600 mb-4"><%= notice %></p>
+<p class="text-red-600 mb-4"><%= alert %></p>
+
+<% content_for :title, "Budgets" %>
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Budgets</h1>
+  <%= link_to "New budget", new_budget_path, class: "inline-block px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600" %>
+</div>
+
+<% if @budgets.empty? %>
+  <p class="text-gray-500">No budgets yet. Create one for a year, then enter planned monthly amounts for your income, expense, and liability payment accounts.</p>
+<% else %>
+  <table id="budgets" class="table-auto w-full mb-6">
+    <thead>
+      <tr>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-500">Year</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-right text-sm font-medium text-gray-500">Budgeted amounts</th>
+        <th class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 px-3 py-2 text-right text-sm font-medium text-gray-500">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      <% @budgets.each do |budget| %>
+        <tr id="<%= dom_id(budget) %>" class="cursor-pointer hover:bg-gray-50"
+            data-controller="row-link"
+            data-row-link-url-value="<%= edit_budget_path(budget) %>"
+            data-action="click->row-link#visit">
+          <td class="px-3 py-2"><%= budget.year %></td>
+          <td class="px-3 py-2 text-right tabular-nums"><%= @line_counts.fetch(budget.id, 0) %></td>
+          <td class="px-3 py-2 text-right" data-action="click->row-link#ignore:stop">
+            <%= button_to budget_path(budget), method: :delete, form: { data: { turbo_confirm: "Delete the #{budget.year} budget?" } },
+                  class: "inline-flex items-center justify-center w-8 h-8 text-gray-400 hover:text-red-600 focus:text-red-600 rounded transition-colors bg-transparent border-0 cursor-pointer" do %>
+              <%= render "shared/trash_icon" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

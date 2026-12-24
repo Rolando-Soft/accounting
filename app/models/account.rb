@@ -9,6 +9,7 @@ class Account < ApplicationRecord
 
   has_many :entries, dependent: :destroy
   has_many :journal_template_lines, dependent: :restrict_with_error
+  has_many :budget_lines, dependent: :delete_all
   has_many :journal_transactions, through: :entries
 
   enum :account_type, { asset: 0, liability: 1, income: 2, expense: 3, equity: 4 }
@@ -59,6 +60,13 @@ class Account < ApplicationRecord
   # history and must stay reportable and manageable, it's just hidden from
   # being picked for something new.
   scope :active, -> { where(active: true) }
+
+  # Accounts a budget can hold a line for: every income/expense leaf, plus
+  # any asset or liability leaf opted in via `budgeted` (chosen on the
+  # Budget accounts screen — savings, loans, credit cards, ...).
+  scope :budgetable, -> {
+    postable.where("accounts.account_type IN (?) OR accounts.budgeted = ?", account_types.values_at("income", "expense"), true)
+  }
 
   # The accounts the Cash Flow Statement treats as cash itself (vs. an asset
   # whose cash_flow_category tracks its own cash effect, e.g. investments or
@@ -125,8 +133,15 @@ class Account < ApplicationRecord
   validate :parent_must_be_flagged_as_parent
   validate :cash_category_only_for_asset_accounts
   validate :cannot_be_parent_with_entries
+  validate :budgeted_only_for_asset_or_liability
 
   private
+  def budgeted_only_for_asset_or_liability
+    if budgeted? && !(asset? || liability?)
+      errors.add(:budgeted, "can only be set on an Asset or Liability account (income and expense accounts are always budgetable)")
+    end
+  end
+
   def cash_category_only_for_asset_accounts
     if cash_flow_category == "cash" && account_type != "asset"
       errors.add(:cash_flow_category, "can only be \"Cash\" for an Asset account")

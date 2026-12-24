@@ -31,8 +31,9 @@ Once signed in, a dark navigation bar runs across the top of every page:
 | **Entries** | The bank/credit-card register and reconciliation |
 | **Accounts** | Your chart of accounts |
 | **Projects** | Your list of projects, for tagging activity across accounts (see §3) |
-| **Journal Transactions** | A flat list of every transaction, with its own entry form |
+| **Journal Trans** | The Journal Transactions page: a flat list of every transaction, with its own entry form |
 | **Templates** | Saved, repeatable journal entries you can start a new transaction from (see §4.5) |
+| **Budgets** ▾ | A dropdown: **Budget entry** (one budget per year of planned monthly amounts) and **Budget accounts** (which asset and liability accounts a budget can hold) — see §6.2 |
 | **Reports** | Balance sheet, income statement, cash flow, project reports, and more — opens as a dropdown menu so you can jump straight to a specific report |
 | **Workspaces** | Switching between, and managing, separate sets of books |
 | **Users** | Admins only — inviting other people and setting their workspace limits (see §8) |
@@ -237,6 +238,9 @@ The **Reports** page (and the matching nav bar dropdown) is a directory of every
 - **Project Profitability** — a single project's Income and Expense accounts, laid out like the Income Statement (Income section, Expense section, Net Profit), using the shared date-range picker.
 - **Project Ledger** — every account a project's entries touch, across *every* account type (not just Income/Expense) — so a project's open receivables, payables, or capitalized costs surface alongside its income and expenses. Grouped the same way the chart of accounts itself is grouped, with each account shown as its own mini-ledger; click a row to open that transaction, exactly like the Account Ledger.
 
+**Budgets**
+- **Budget vs. Actual**, **Budget Progress**, and **Budget Forecast** — planned amounts compared with what actually happened; see §6.2.
+
 All reports respect your currently active workspace (§7) — they never mix data across workspaces.
 
 ### 6.1 The shared date-range picker
@@ -251,6 +255,25 @@ The Income Statement, Cash Flow Statement, Account Ledger, Project Profitability
 - **Custom** — pick a Start and End month/year directly, with Cancel/Apply buttons
 
 On the three reports that show one column per month (Income Statement, Cash Flow Statement, Project Profitability), every selection — even a single month — includes a **Total** column summing across whatever's shown. Only the column for the actual current calendar month is ever shown "to date" (partial); any other month, whether reached by a preset or the arrows, is always a complete month.
+
+### 6.2 Budgets
+
+The **Budgets** link in the nav bar lists one budget per calendar year. **New budget** asks for a year; if the previous year has a budget, a checkbox starts the new one from its monthly amounts (carry them over, then edit).
+
+**Choosing budget accounts.** Under **Budgets ▾ → Budget accounts**, tick the asset and liability accounts you want to budget, all in one list (parents are headings, children are tickable). Income and expense accounts are always available. Unticking an account hides it from the grid for new entries but keeps any amounts already budgeted, and it still shows in the reports.
+
+**The grid.** Each row is an account, each column a month. Type a planned amount (blank = unbudgeted) and press **Save budget**. **Fill** copies January's amount across all twelve months. Only leaf accounts appear; parent accounts roll up their children in the reports. Inactive accounts appear only if they already have a budget.
+- **Income** and **Expense** accounts: the planned total for the month.
+- **Savings & transfers** — any ticked asset account (savings, or any other asset): planned **deposits**. Only deposits (debits) count as actual; withdrawals never reduce it.
+- **Liability** accounts (credit cards, loans): planned **payments** — how much you intend to pay toward the balance each month. Actual payments are the debits posted to the account; new charges or borrowing don't offset them. Put loan interest on its own expense account and budget it there.
+
+At the top of the grid, summary rows total income, expenses, debt payments, and savings per month and for the year, and **Available to allocate** shows income minus all of those outflows (green when zero or above, red when negative). That row and the month header stay pinned as you scroll.
+
+**Budget vs. Actual** uses the shared date-range picker (§6.1, defaulting to Year to Date) and shows Budget, Actual, Variance (actual − budget), and % of budget per account. An account with activity but no budget still appears, with a $0 budget. Variance is green when favorable (more income, or less spent or paid out than planned) and red otherwise — liability payments count as money out, like expenses, so paying more than planned is red; the sign is shown too. The current month's actuals are to date but compared with that month's full budget. Net is Income − Expense; liability payments and savings are shown in their own sections and subtracted on a final **Left after debt payments and savings** line.
+
+**Budget Progress** shows, for a chosen year, actual so far as a share of the full-year budget, with a bar (red once an expense or liability payment passes 100%).
+
+**Budget Forecast** projects each account's year-end total: completed months at actual, the current and later months at the larger of actual and budget. A future year projects to its budget; a past year to its actuals.
 
 ---
 

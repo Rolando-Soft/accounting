@@ -17,6 +17,20 @@ class WorkspacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "switching from a record's page returns to that record type's list" do
+    sign_in_as users(:one)
+    target = users(:one).workspaces.order(:id).last
+    post switch_workspace_path(target), headers: { "Referer" => "http://www.example.com/budgets/12/edit" }
+    assert_redirected_to "/budgets"
+  end
+
+  test "switching from a list page returns to the same page" do
+    sign_in_as users(:one)
+    target = users(:one).workspaces.order(:id).last
+    post switch_workspace_path(target), headers: { "Referer" => "http://www.example.com/reports/income_statement?range=last_year" }
+    assert_redirected_to "http://www.example.com/reports/income_statement?range=last_year"
+  end
+
   test "cannot edit a workspace owned by another user" do
     sign_in_as users(:two)
 

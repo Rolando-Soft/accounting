@@ -288,7 +288,167 @@ class ReportsController < ApplicationController
     end
   end
 
+  BUDGET_SECTION_LABELS = { "income" => "Income", "expense" => "Expense", "liability" => "Liability payments", "asset" => "Savings & transfers" }.freeze
+
+  # Planned vs. real, per account, over the shared date-range picker's span
+  # (defaults to Year to Date). Accounts with activity but no budget still
+  # appear, with a zero budget. A budget month is always the full month's
+  # plan, so the current (partial) month compares to-date actuals against
+  # the whole month's budget.
+  def budget_vs_actual
+    @hide_zero_balances = params[:hide_zero_balances] != "0"
+    @show_children = params[:show_children] != "0"
+    load_date_range(default: "year_to_date")
+    columns = @date_range[:columns]
+    months = columns.map { |from, _to, _label| [ from.year, from.month ] }
+    plan = budget_plan(months.map(&:first).uniq)
+    actuals = budget_actuals(columns.first[0], columns.last[1])
+    @no_budget = plan.empty?
+    @sections = budget_sections(
+      budget: plan.transform_values { |by_month| months.sum { |key| by_month.fetch(key, 0) } },
+      actual: actuals.transform_values { |by_month| months.sum { |key| by_month.fetch(key, 0) } }
+    )
+    @includes_current_month = columns.any? { |from, _to, _label| from == Date.current.beginning_of_month }
+  end
+
+  # A full year's budget against what's been spent/earned so far this year,
+  # as a percent used with a bar — for watching a category run out.
+  def budget_progress
+    load_budget_year
+    @hide_zero_balances = params[:hide_zero_balances] != "0"
+    @show_children = params[:show_children] != "0"
+    plan = budget_plan([ @year ])
+    actuals = budget_actuals(Date.new(@year, 1, 1), Date.new(@year, 12, 31))
+    @sections = budget_sections(
+      budget: plan.transform_values { |by_month| by_month.values.sum },
+      actual: actuals.transform_values { |by_month| by_month.values.sum }
+    )
+    @year_elapsed_percent = year_elapsed_percent(@year)
+  end
+
+  # Projects each account's year-end total: completed months at actual, the
+  # current and later months at the larger of actual and budget (so an
+  # overrun already in progress carries through, and an underrun isn't
+  # assumed). A future year projects to its budget; a past year to actuals.
+  def budget_forecast
+    load_budget_year
+    @hide_zero_balances = params[:hide_zero_balances] != "0"
+    @show_children = params[:show_children] != "0"
+    plan = budget_plan([ @year ])
+    actuals = budget_actuals(Date.new(@year, 1, 1), Date.new(@year, 12, 31))
+    account_ids = (plan.keys + actuals.keys).uniq
+    to_date = {}
+    projected = {}
+    account_ids.each do |id|
+      to_date[id], projected[id] = forecast_year_end(plan[id], actuals[id], @year)
+    end
+    @sections = budget_sections(
+      budget: plan.transform_values { |by_month| by_month.values.sum },
+      to_date: to_date,
+      projected: projected
+    )
+  end
+
   private
+
+  def load_budget_year
+    @year = (params[:year].presence || Date.current.year).to_i.clamp(2000, 2100)
+    @years = (Budget.pluck(:year) | [ Date.current.year, @year ]).sort.reverse
+    @budget_exists = Budget.exists?(year: @year)
+  end
+
+  def year_elapsed_percent(year)
+    today = Date.current
+    return 100 if year < today.year
+    return 0 if year > today.year
+
+    (today.yday * 100.0 / Date.new(year, 12, 31).yday).round
+  end
+
+  # { account_id => { [year, month] => planned amount } }
+  def budget_plan(years)
+    plan = Hash.new { |hash, key| hash[key] = {} }
+    BudgetLine.joins(:budget).where(budgets: { year: years })
+      .pluck("budgets.year", :account_id, :month, :amount)
+      .each { |year, account_id, month, amount| plan[account_id][[ year, month ]] = amount }
+    plan
+  end
+
+  # { account_id => { [year, month] => actual } } for budgetable accounts,
+  # by the transaction date, with liability accounts counting payments only
+  # (see Budget.actual_amount).
+  def budget_actuals(from, to)
+    actuals = Hash.new { |hash, key| hash[key] = Hash.new(0) }
+    Entry.joins(:journal_transaction).includes(:account, :journal_transaction)
+      .where(journal_transactions: { date: from..to })
+      .where(account_id: budget_trees.values.flatten.map { |row| row[:account].id })
+      .each do |entry|
+        date = entry.journal_transaction.date
+        actuals[entry.account_id][[ date.year, date.month ]] += Budget.actual_amount(entry)
+      end
+    actuals
+  end
+
+  # [actual to date, projected year-end] for one account — see #budget_forecast.
+  def forecast_year_end(planned, actual, year)
+    planned ||= {}
+    actual ||= {}
+    today = Date.current
+    to_date = 0
+    projected = 0
+    (1..12).each do |month|
+      key = [ year, month ]
+      spent = actual.fetch(key, 0)
+      budgeted = planned.fetch(key, 0)
+      relation = [ year, month ] <=> [ today.year, today.month ]
+      to_date += spent if relation <= 0
+      projected += relation.negative? ? spent : [ spent, budgeted ].max
+    end
+    [ to_date, projected ]
+  end
+
+  # The account trees budget reports show: every income/expense account,
+  # plus only those asset/liability accounts opted in (Account#budgeted) or
+  # holding a budget line in any year — so un-ticking an account never hides
+  # amounts already budgeted, and ordinary assets (checking, equipment)
+  # never clutter the report. Ancestors of a shown account come along so
+  # parents still roll up.
+  def budget_trees
+    @budget_trees ||= begin
+      accounts = Account.where(account_type: Budget::BUDGETABLE_TYPES).to_a
+      by_id = accounts.index_by(&:id)
+      with_lines = BudgetLine.joins(:budget).distinct.pluck(:account_id).to_set
+      keep = accounts.select { |a| %w[income expense].include?(a.account_type) || a.budgeted? || with_lines.include?(a.id) }.map(&:id).to_set
+      keep.dup.each do |id|
+        parent_id = by_id[id].parent_id
+        while parent_id && keep.add?(parent_id)
+          parent_id = by_id[parent_id]&.parent_id
+        end
+      end
+      Budget::BUDGETABLE_TYPES.index_with do |type|
+        flatten_tree(accounts.select { |a| a.account_type == type && keep.include?(a.id) }, nil, 0)
+      end
+    end
+  end
+
+  # One section per budgetable type. `metrics` is { name => { account_id =>
+  # own value } }; each is rolled up through the account tree (a parent
+  # sums its descendants) and totalled over the top-level accounts, so the
+  # views only deal with { account:, depth:, values: { name => number } }.
+  def budget_sections(metrics)
+    trees = budget_trees
+    Budget::BUDGETABLE_TYPES.map do |type|
+      tree = trees[type]
+      rolled = metrics.transform_values { |own| rollup_balances(tree, own) }
+      roots = tree.select { |row| row[:depth].zero? }
+      {
+        type: type,
+        label: BUDGET_SECTION_LABELS[type],
+        totals: rolled.transform_values { |by_account| roots.sum { |row| by_account[row[:account].id] } },
+        rows: tree.map { |row| { account: row[:account], depth: row[:depth], values: rolled.transform_values { |by_account| by_account[row[:account].id] } } }
+      }
+    end
+  end
 
   def within_range?(entry, from, to)
     date = entry.journal_transaction.date
@@ -383,11 +543,11 @@ class ReportsController < ApplicationController
   # app/views/reports/_date_range_picker.html.erb) into @date_range, plus
   # @shift/@custom_start/@custom_end for re-rendering the picker's own
   # fields at their current values.
-  def load_date_range
+  def load_date_range(default: "this_month")
     @shift = params[:shift].to_i
     @custom_start = params[:custom_start]
     @custom_end = params[:custom_end]
-    @date_range = resolve_date_range(range: params[:range], shift: @shift, custom_start: @custom_start, custom_end: @custom_end)
+    @date_range = resolve_date_range(range: params[:range].presence || default, shift: @shift, custom_start: @custom_start, custom_end: @custom_end)
   end
 
   # One column per calendar month for whichever preset is selected:

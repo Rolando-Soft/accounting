@@ -1,0 +1,85 @@
+<% content_for :title, "Budget vs. Actual" %>
+<h1 class="text-2xl font-bold mb-6">Budget vs. Actual</h1>
+
+<%= form_with url: budget_vs_actual_path, method: :get, class: "mb-6 flex flex-wrap items-center gap-4" do |form| %>
+  <%= render "reports/date_range_picker", form: form, date_range: @date_range, shift: @shift, custom_start: @custom_start, custom_end: @custom_end %>
+  <label class="flex items-center gap-2 font-bold">
+    <%= form.check_box :show_children, { checked: @show_children, onchange: "this.form.requestSubmit()" }, "1", "0" %>
+    Show child accounts
+  </label>
+  <label class="flex items-center gap-2 font-bold">
+    <%= form.check_box :hide_zero_balances, { checked: @hide_zero_balances, onchange: "this.form.requestSubmit()" }, "1", "0" %>
+    Hide zero rows
+  </label>
+<% end %>
+
+<% if @no_budget %>
+  <p class="mb-4 text-gray-600">No budget covers this range, so every budget figure is zero. <%= link_to "Manage budgets", budgets_path, class: "text-blue-600 hover:underline" %>.</p>
+<% end %>
+<% if @includes_current_month %>
+  <p class="mb-4 text-sm text-gray-500">The current month's actuals are to date, compared against that month's full budget.</p>
+<% end %>
+
+<table class="table-auto w-full mb-6">
+  <thead>
+    <tr>
+      <th class="border border-blue-300 px-3 py-2 text-left whitespace-nowrap">Account</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Budget</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Actual</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">Variance (actual − budget)</th>
+      <th class="border border-blue-300 px-3 py-2 text-right whitespace-nowrap">% of budget</th>
+    </tr>
+  </thead>
+  <% @sections.each do |section| %>
+    <tbody>
+      <tr class="bg-gray-100">
+        <th colspan="5" class="border border-blue-300 px-3 py-2 text-left"><%= section[:label] %></th>
+      </tr>
+      <% section[:rows].each do |row| %>
+        <% next unless budget_row_visible?(row, hide_zero: @hide_zero_balances, show_children: @show_children) %>
+        <% budget, actual = row[:values].values_at(:budget, :actual) %>
+        <% variance = actual - budget %>
+        <tr>
+          <td class="border border-blue-300 px-3 py-2" style="padding-left: <%= 0.75 + row[:depth] * 1.5 %>rem">
+            <%= link_to row[:account].name, account_ledger_path(account_id: row[:account].id), class: "text-blue-600 hover:underline" %>
+          </td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(budget) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(actual) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class(section[:type], variance) %>"><%= signed_currency(variance) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= budget_percent(actual, budget) %></td>
+        </tr>
+      <% end %>
+      <% budget, actual = section[:totals].values_at(:budget, :actual) %>
+      <tr class="font-bold">
+        <td class="border border-blue-300 px-3 py-2">Total <%= section[:label] %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(budget) %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(actual) %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class(section[:type], actual - budget) %>"><%= signed_currency(actual - budget) %></td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= budget_percent(actual, budget) %></td>
+      </tr>
+    </tbody>
+  <% end %>
+  <% income, expense = @sections.first[:totals], @sections.second[:totals] %>
+  <% net_budget = income[:budget] - expense[:budget] %>
+  <% net_actual = income[:actual] - expense[:actual] %>
+  <tbody>
+    <tr class="font-bold border-t-4 border-gray-400">
+      <td class="border border-blue-300 px-3 py-2">Net (Income − Expense)</td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(net_budget) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(net_actual) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class("income", net_actual - net_budget) %>"><%= signed_currency(net_actual - net_budget) %></td>
+      <td class="border border-blue-300 px-3 py-2"></td>
+    </tr>
+    <% outflow = @sections.drop(2).map { |section| section[:totals] } %>
+    <% left_budget = net_budget - outflow.sum { |t| t[:budget] } %>
+    <% left_actual = net_actual - outflow.sum { |t| t[:actual] } %>
+    <tr class="font-bold">
+      <td class="border border-blue-300 px-3 py-2">Left after debt payments and savings</td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(left_budget) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(left_actual) %></td>
+      <td class="border border-blue-300 px-3 py-2 text-right tabular-nums <%= budget_variance_class("income", left_actual - left_budget) %>"><%= signed_currency(left_actual - left_budget) %></td>
+      <td class="border border-blue-300 px-3 py-2"></td>
+    </tr>
+  </tbody>
+</table>
+<p class="text-sm text-gray-500 mb-6">Variance colors: green is favorable (more income, or less spent or paid out), red is unfavorable (less income, or more spent or paid out than planned). Debt payments and savings deposits count as money out, like expenses. Liability payments and savings count debits to the account only (payments and deposits) and aren't part of Net; they're subtracted on the last line.</p>

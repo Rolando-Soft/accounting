@@ -27,8 +27,15 @@
       <%= link_to "Entries", entries_path, class: "text-white font-semibold hover:text-blue-300" %>
       <%= link_to "Accounts", accounts_path, class: "text-white font-semibold hover:text-blue-300" %>
       <%= link_to "Projects", projects_path, class: "text-white font-semibold hover:text-blue-300" %>
-      <%= link_to "Journal Transactions", journal_transactions_path, class: "text-white font-semibold hover:text-blue-300" %>
+      <%= link_to "Journal Trans", journal_transactions_path, class: "text-white font-semibold hover:text-blue-300" %>
       <%= link_to "Templates", journal_templates_path, class: "text-white font-semibold hover:text-blue-300" %>
+      <div class="relative" data-controller="dropdown" data-action="click@document->dropdown#closeIfOutside">
+        <button type="button" data-action="click->dropdown#toggle" class="text-white font-semibold hover:text-blue-300">Budgets ▾</button>
+        <div data-dropdown-target="menu" class="hidden absolute left-0 z-30 mt-2 w-48 bg-white border rounded shadow-lg">
+          <%= link_to "Budget entry", budgets_path, class: "block px-4 py-2 text-gray-800 hover:bg-gray-100" %>
+          <%= link_to "Budget accounts", budget_accounts_path, class: "block px-4 py-2 text-gray-800 hover:bg-gray-100" %>
+        </div>
+      </div>
       <div class="relative" data-controller="reports-menu" data-action="click@document->reports-menu#closeIfOutside">
         <button type="button" data-action="click->reports-menu#toggleMenu"
                 class="text-white font-semibold hover:text-blue-300">
@@ -122,6 +129,24 @@
                 </ul>
               </div>
             </li>
+
+            <li class="relative">
+              <button type="button" data-reports-menu-target="category" data-reports-menu-index-param="5"
+                      data-action="click->reports-menu#toggleSubmenu mouseenter->reports-menu#openOnHover mouseleave->reports-menu#scheduleCloseOnHover"
+                      class="w-full flex items-center justify-between px-4 py-2 text-left text-gray-700 hover:bg-gray-100">
+                <span class="font-semibold">Budgets</span>
+                <span class="text-gray-400">&rsaquo;</span>
+              </button>
+              <div data-reports-menu-target="submenu"
+                   data-action="mouseenter->reports-menu#cancelScheduledClose mouseleave->reports-menu#scheduleCloseOnHover"
+                   class="hidden w-full bg-gray-50 border-t border-gray-100 z-10 md:absolute md:left-full md:top-0 md:ml-1 md:w-64 md:bg-white md:border md:border-gray-200 md:rounded md:shadow-lg">
+                <ul class="py-1">
+                  <li><%= link_to "Budget vs. Actual", budget_vs_actual_path, class: "block px-4 py-2 text-blue-600 hover:bg-gray-100 hover:underline" %></li>
+                  <li><%= link_to "Budget Progress", budget_progress_path, class: "block px-4 py-2 text-blue-600 hover:bg-gray-100 hover:underline" %></li>
+                  <li><%= link_to "Budget Forecast", budget_forecast_path, class: "block px-4 py-2 text-blue-600 hover:bg-gray-100 hover:underline" %></li>
+                </ul>
+              </div>
+            </li>
           </ul>
 
           <div class="border-t border-gray-200">
@@ -140,7 +165,7 @@
                   class="text-white font-semibold bg-gray-700 px-3 py-1 rounded hover:bg-gray-600">
             <%= Current.workspace.name %> ▾
           </button>
-          <div data-dropdown-target="menu" class="hidden absolute right-0 z-10 bg-white border rounded shadow w-48 mt-1">
+          <div data-dropdown-target="menu" class="hidden absolute right-0 z-30 bg-white border rounded shadow w-48 mt-1">
             <% Current.user.workspaces.order(:name).each do |workspace| %>
               <%= button_to workspace.name, switch_workspace_path(workspace), method: :post,
                     class: "w-full text-left px-3 py-2 hover:bg-gray-100 bg-transparent border-0 cursor-pointer text-gray-800 #{"font-bold" if workspace == Current.workspace}" %>
@@ -155,7 +180,7 @@
                   class="text-white font-semibold bg-gray-700 px-3 py-1 rounded hover:bg-gray-600">
             <%= Current.user.email_address %> ▾
           </button>
-          <div data-dropdown-target="menu" class="hidden absolute right-0 z-10 bg-white border rounded shadow w-48 mt-1">
+          <div data-dropdown-target="menu" class="hidden absolute right-0 z-30 bg-white border rounded shadow w-48 mt-1">
             <%= link_to "Change password", edit_password_change_path, class: "block px-3 py-2 hover:bg-gray-100 text-gray-800" %>
             <div class="border-t border-gray-200">
               <%= button_to "Sign out", session_path, method: :delete, class: "w-full text-left px-3 py-2 hover:bg-gray-100 bg-transparent border-0 cursor-pointer text-gray-800" %>

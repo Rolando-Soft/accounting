@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   resources :accounts, except: :show
   resources :projects, except: :show
   resources :journal_templates, except: :show
+  resources :budgets, except: :show
+  get "budget_accounts", to: "budget_accounts#index", as: :budget_accounts
+  patch "budget_accounts", to: "budget_accounts#update"
   resources :workspaces, except: :show do
     member do
       post :switch
@@ -36,6 +39,9 @@ Rails.application.routes.draw do
   get "reports/income_expense_comparison", to: "reports#income_expense_comparison", as: :income_expense_comparison
   get "reports/project_profitability", to: "reports#project_profitability", as: :project_profitability
   get "reports/project_ledger", to: "reports#project_ledger", as: :project_ledger
+  get "reports/budget_vs_actual", to: "reports#budget_vs_actual", as: :budget_vs_actual
+  get "reports/budget_progress", to: "reports#budget_progress", as: :budget_progress
+  get "reports/budget_forecast", to: "reports#budget_forecast", as: :budget_forecast
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
