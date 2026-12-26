@@ -27,7 +27,7 @@
       </tr>
       <% @columns.first[:category_rows][category].each_with_index do |(account, _effect), index| %>
         <% next if @hide_zero_balances && @columns.all? { |column| column[:category_rows][category][index][1].zero? } %>
-        <tr>
+        <tr class="hover:bg-gray-200">
           <td class="border border-blue-300 px-3 py-2"><%= account.name %></td>
           <% @columns.each do |column| %>
             <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(column[:category_rows][category][index][1]) %></td>
@@ -35,7 +35,7 @@
           <td class="border border-blue-300 px-3 py-2 text-right font-bold"><%= number_to_currency(@columns.sum { |column| column[:category_rows][category][index][1] }) %></td>
         </tr>
       <% end %>
-      <tr class="font-bold">
+      <tr class="font-bold hover:bg-gray-200">
         <td class="border border-blue-300 px-3 py-2">Net Cash from <%= label %></td>
         <% @columns.each do |column| %>
           <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(column[:category_totals][category]) %></td>
@@ -45,14 +45,14 @@
     </tbody>
   <% end %>
   <tbody>
-    <tr class="font-bold border-t-4 border-gray-400">
+    <tr class="font-bold border-t-4 border-gray-400 hover:bg-gray-200">
       <td class="border border-blue-300 px-3 py-2">Net Increase (Decrease) in Cash</td>
       <% @columns.each do |column| %>
         <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(column[:net_change]) %></td>
       <% end %>
       <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(@columns.sum { |column| column[:net_change] }) %></td>
     </tr>
-    <tr>
+    <tr class="hover:bg-gray-200">
       <td class="border border-blue-300 px-3 py-2">Cash at Beginning of Period</td>
       <% @columns.each do |column| %>
         <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(column[:beginning_cash]) %></td>
@@ -60,7 +60,7 @@
       <%# Not a sum: the Total column spans the whole selected range, so its "beginning" is the first month's. %>
       <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(@columns.first[:beginning_cash]) %></td>
     </tr>
-    <tr class="font-bold">
+    <tr class="font-bold hover:bg-gray-200">
       <td class="border border-blue-300 px-3 py-2">Cash at End of Period</td>
       <% @columns.each do |column| %>
         <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(column[:ending_cash]) %></td>
@@ -68,7 +68,7 @@
       <%# Likewise, the range's "ending" is the last month's — summing balance snapshots across months would be meaningless. %>
       <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(@columns.last[:ending_cash]) %></td>
     </tr>
-    <tr>
+    <tr class="hover:bg-gray-200">
       <td class="border border-blue-300 px-3 py-2">Status</td>
       <% @columns.each do |column| %>
         <% difference = (column[:beginning_cash] + column[:net_change] - column[:ending_cash]).round(2) %>
