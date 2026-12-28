@@ -27,6 +27,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_28_120000) do
     t.index ["workspace_id"], name: "index_accounts_on_workspace_id"
   end
 
+  create_table "api_tokens", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "workspace_id", null: false
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.string "last_four", null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_api_tokens_on_user_id"
+    t.index ["workspace_id"], name: "index_api_tokens_on_workspace_id"
+  end
+
   create_table "budget_lines", force: :cascade do |t|
     t.integer "budget_id", null: false
     t.integer "account_id", null: false
@@ -149,6 +163,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_28_120000) do
 
   add_foreign_key "accounts", "accounts", column: "parent_id"
   add_foreign_key "accounts", "workspaces"
+  add_foreign_key "api_tokens", "users"
+  add_foreign_key "api_tokens", "workspaces"
   add_foreign_key "budget_lines", "accounts", on_delete: :restrict
   add_foreign_key "budget_lines", "budgets", on_delete: :cascade
   add_foreign_key "budgets", "workspaces"

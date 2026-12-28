@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   resources :accounts, except: :show
   resources :projects, except: :show
   resources :journal_templates, except: :show
+  resources :api_tokens, only: %i[index create destroy]
+  post "mcp", to: "mcp#create"
+  match "mcp", to: "mcp#unsupported", via: %i[get delete]
   resources :budgets, except: :show
   get "budget_accounts", to: "budget_accounts#index", as: :budget_accounts
   patch "budget_accounts", to: "budget_accounts#update"

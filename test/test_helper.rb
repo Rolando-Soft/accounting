@@ -32,6 +32,7 @@ module ActiveSupport
       Account.unscoped.delete_all
       Project.unscoped.delete_all
       Session.delete_all
+      ApiToken.delete_all
       Workspace.delete_all
       User.delete_all
     end

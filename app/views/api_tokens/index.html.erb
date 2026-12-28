@@ -1,0 +1,61 @@
+<% content_for :title, "Claude access" %>
+<p class="text-green-600 mb-4"><%= notice %></p>
+<p class="text-red-600 mb-4"><%= alert %></p>
+<h1 class="text-2xl font-bold mb-2">Claude access</h1>
+<p class="text-sm text-gray-500 mb-6 max-w-3xl">
+  Lets Claude (Claude Desktop, claude.ai or Claude Code) read one workspace through this app's MCP server, so you can
+  ask questions about your books. Access is <strong>read-only</strong> and limited to the workspace you pick.
+  Whatever Claude reads is sent to Anthropic to answer you. Revoke a token any time to cut access.
+</p>
+
+<% if @plain_token %>
+  <div class="mb-6 max-w-3xl border border-green-300 bg-green-50 rounded p-4">
+    <p class="font-semibold mb-1">Copy this token now — it won't be shown again.</p>
+    <code class="block break-all bg-white border border-gray-200 rounded px-3 py-2 select-all"><%= @plain_token %></code>
+    <p class="text-sm text-gray-600 mt-2">
+      Server URL: <code><%= request.base_url %>/mcp</code> · header <code>Authorization: Bearer &lt;token&gt;</code>
+    </p>
+    <p class="text-sm text-gray-600 mt-1">
+      Claude Code: <code>claude mcp add --transport http accounting <%= request.base_url %>/mcp --header "Authorization: Bearer &lt;token&gt;"</code>
+    </p>
+  </div>
+<% end %>
+
+<%= form_with model: @new_token, url: api_tokens_path, class: "mb-8 max-w-3xl flex flex-wrap items-end gap-3" do |form| %>
+  <div>
+    <%= form.label :name, "Token name", class: "block text-sm font-medium text-gray-500" %>
+    <%= form.text_field :name, placeholder: "e.g. Claude Desktop", required: true, class: "border border-gray-300 rounded px-3 py-2" %>
+  </div>
+  <div>
+    <%= form.label :workspace_id, "Workspace", class: "block text-sm font-medium text-gray-500" %>
+    <%= form.select :workspace_id, @workspaces.map { |w| [ w.name, w.id ] }, {}, class: "border border-gray-300 rounded px-3 py-2" %>
+  </div>
+  <%= form.submit "Create token", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 cursor-pointer" %>
+<% end %>
+
+<h2 class="text-lg font-bold mb-2">Tokens</h2>
+<% if @tokens.empty? %>
+  <p class="text-gray-500">No tokens yet.</p>
+<% else %>
+  <table class="max-w-3xl w-full text-left">
+    <thead>
+      <tr class="text-sm font-medium text-gray-500 border-b border-gray-200">
+        <th class="py-2 pr-3">Name</th><th class="py-2 pr-3">Workspace</th><th class="py-2 pr-3">Ends in</th><th class="py-2 pr-3">Last used</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @tokens.each do |token| %>
+        <tr class="border-b border-gray-100">
+          <td class="py-2 pr-3"><%= token.name %></td>
+          <td class="py-2 pr-3"><%= token.workspace.name %></td>
+          <td class="py-2 pr-3 tabular-nums"><%= token.last_four %></td>
+          <td class="py-2 pr-3"><%= token.last_used_at ? "#{time_ago_in_words(token.last_used_at)} ago" : raw('<span class="text-gray-400">—</span>') %></td>
+          <td class="py-2 text-right">
+            <%= button_to "Revoke", api_token_path(token), method: :delete, form: { data: { turbo_confirm: "Revoke this token? Anything using it loses access." } },
+                  class: "border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:bg-gray-50 cursor-pointer bg-white" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -38,7 +38,7 @@ Once signed in, a dark navigation bar runs across the top of every page:
 | **Workspaces** | Switching between, and managing, separate sets of books |
 | **Users** | Admins only — inviting other people and setting their workspace limits (see §8) |
 
-On the far right of the bar is the **active workspace switcher** (see §7) — it always shows which set of books you're currently working in.
+On the far right of the bar is the **active workspace switcher** (see §7) — it always shows which set of books you're currently working in — and, beside it, your **user menu**: Change password, **Claude access** (see §6.3), and Sign out.
 
 ---
 
@@ -274,6 +274,37 @@ At the top of the grid, summary rows total income, expenses, debt payments, and 
 **Budget Progress** shows, for a chosen year, actual so far as a share of the full-year budget, with a bar (red once an expense or liability payment passes 100%).
 
 **Budget Forecast** projects each account's year-end total: completed months at actual, the current and later months at the larger of actual and budget. A future year projects to its budget; a past year to its actuals.
+
+### 6.3 Asking Claude about your books (Claude access)
+
+The app has a built-in **MCP server** that lets Claude (Claude Desktop, claude.ai, or Claude Code) read one of your workspaces and answer questions about it — "what did I spend on groceries last quarter?", "am I on track with the budget?", "find every payment over $1,000 to a contractor."
+
+1. Open the user menu (your email, top right) → **Claude access**.
+2. Give the token a name, pick the **workspace** it may read, and click **Create token**.
+3. **Copy the token right away** — it is shown only once. The page also shows the server URL (`…/mcp`) and a ready-made `claude mcp add` command for Claude Code. **Claude Code:** run that command. **Claude Desktop:** the setup that works is the `mcp-remote` bridge (needs Node.js), which sends the header for it. Open Settings → Desktop app → Extensions → Manage → Local MCP Servers → **Edit config** and add:
+
+   ```json
+   {
+     "mcpServers": {
+       "my-finances": {
+         "command": "npx",
+         "args": [ "-y", "mcp-remote", "http://localhost:3000/mcp", "--header", "Authorization:${AUTH_HEADER}" ],
+         "env": { "AUTH_HEADER": "Bearer YOUR_TOKEN" }
+       }
+     }
+   }
+   ```
+
+   Replace `YOUR_TOKEN` with the token, then restart Claude Desktop. The header is passed through `env` (with no space after `Authorization:`) because spaces inside `args` are mangled on some systems.
+4. Revoke a token on the same page any time; anything using it loses access immediately.
+
+What to know:
+- **Read-only.** Claude can look at accounts, balances, reports, transactions, budgets and projects. It cannot create, change, or delete anything.
+- **One workspace per token.** A token can only ever read the workspace you chose, and only while that workspace is still yours.
+- **Your data goes to Anthropic.** Whatever Claude reads to answer a question is sent to Anthropic as part of the conversation. Consider using a token on your Simulation/test workspace first.
+- **Reachability.** The server runs wherever the app runs. Claude Desktop and Claude Code can reach it on your own machine (`http://localhost:3000/mcp`); claude.ai needs the app deployed at a public HTTPS address.
+
+The tools Claude can use: workspace summary, chart of accounts with balances, balance sheet, income statement, cash flow, account ledger, transaction search, budget vs. actual with a year-end projection, and projects with their profit and loss. Figures come from the same rules as the Reports in §6.
 
 ---
 

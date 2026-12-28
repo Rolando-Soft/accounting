@@ -45,6 +45,7 @@ class Workspace < ApplicationRecord
       JournalTransaction.unscoped.where(workspace_id: id).delete_all
       Account.unscoped.where(workspace_id: id).delete_all
       Project.unscoped.where(workspace_id: id).delete_all
+      ApiToken.where(workspace_id: id).delete_all
       destroy!
     end
   end
