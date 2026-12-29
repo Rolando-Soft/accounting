@@ -223,7 +223,7 @@ The **Reports** page (and the matching nav bar dropdown) is a directory of every
 
 **Income & Spending**
 - **Income Statement** — Income and Expense totals and Net Income, using the shared date-range picker described below, with child-account toggle and zero-balance hiding.
-- **Expense Treemap** — a visual map of leaf expense accounts, sized by total activity in your chosen date range, for spotting at a glance where money is concentrated. A **Through** date lets you step back to any month instead of only "this month" or "last month" relative to today.
+- **Expense Treemap** — a visual map of leaf expense accounts, sized by total activity in your chosen date range, for spotting at a glance where money is concentrated. A **Through** date lets you step back to any month instead of only "this month" or "last month" relative to today. Under the chart, every expense with activity is listed with a **Show** checkbox: untick one to leave it off the chart (handy for a big item like rent that dwarfs everything else). The percentages and the **Total shown** line recalculate for what's left, unticked rows stay listed in grey so you can bring them back, and **Show all** clears the exclusions. Your choices stay when you change the date or filter.
 - **Income/Expense Comparison** — a bar chart of one income or expense account type's totals over time, bucketed by year, quarter, month, week, or day, for spotting trends. Also has a **Through** date, so the View Filter's options (This month, Last 3 months, etc.) anchor to that date instead of always today.
 
 **Cash Flow**

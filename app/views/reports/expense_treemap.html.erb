@@ -1,7 +1,7 @@
 <% content_for :title, "Expense Treemap" %>
 <h1 class="text-2xl font-bold mb-6">Expense Treemap</h1>
 
-<%= form_with url: expense_treemap_path, method: :get, class: "mb-6 flex flex-wrap items-center gap-6" do |form| %>
+<%= form_with url: expense_treemap_path, method: :get, id: "treemap_form", class: "mb-6 flex flex-wrap items-center gap-6" do |form| %>
   <div>
     <%= form.label :end_date, "Through", class: "font-bold mr-2" %>
     <%= form.date_field :end_date, value: @end_date, class: "border rounded px-3 py-2", onchange: "this.form.requestSubmit()" %>
@@ -16,25 +16,55 @@
   </div>
 <% end %>
 
-<% if @tiles.any? %>
-  <div data-controller="treemap-chart" data-treemap-chart-tiles-value="<%= @tiles.to_json %>" style="height: 420px;" class="mb-6">
-    <canvas data-treemap-chart-target="canvas"></canvas>
+<%# Excluded accounts ride along as hidden fields so a date/filter change keeps them off the chart, even ones with no activity in the new range. %>
+<% (@excluded_ids - @all_tiles.map { |tile| tile[:id] }).each do |id| %>
+  <%= hidden_field_tag "exclude_ids[]", id, id: nil, form: "treemap_form" %>
+<% end %>
+
+<% if @all_tiles.any? %>
+  <% if @tiles.any? %>
+    <div data-controller="treemap-chart" data-treemap-chart-tiles-value="<%= @tiles.to_json %>" style="height: 420px;" class="mb-6">
+      <canvas data-treemap-chart-target="canvas"></canvas>
+    </div>
+  <% else %>
+    <p class="text-gray-600 mb-6">Every expense is hidden — tick at least one below to show the chart.</p>
+  <% end %>
+
+  <div class="flex items-center gap-4 mb-2">
+    <h2 class="text-lg font-bold">Expenses</h2>
+    <% if @excluded_ids.any? %>
+      <%= link_to "Show all", expense_treemap_path(request.query_parameters.except("exclude_ids")), class: "text-blue-600 hover:underline text-sm" %>
+    <% end %>
+    <span class="text-sm text-gray-500">Untick an expense to leave it off the chart.</span>
   </div>
 
   <table class="table-auto w-full mb-6">
     <thead>
       <tr>
+        <th class="border border-blue-300 px-3 py-2 text-center w-16">Show</th>
         <th class="border border-blue-300 px-3 py-2 text-left">Account</th>
         <th class="border border-blue-300 px-3 py-2 text-right">Amount</th>
       </tr>
     </thead>
     <tbody>
-      <% @tiles.each do |tile| %>
-        <tr>
+      <% @all_tiles.each do |tile| %>
+        <% shown = @excluded_ids.exclude?(tile[:id]) %>
+        <tr class="<%= "text-gray-400" unless shown %>">
+          <td class="border border-blue-300 px-3 py-2 text-center">
+            <%# The hidden field is only submitted while the box is unticked. %>
+            <%= hidden_field_tag "exclude_ids[]", tile[:id], id: nil, form: "treemap_form", disabled: shown %>
+            <%= check_box_tag nil, "1", shown, id: "show_#{tile[:id]}", "aria-label": "Show #{tile[:name]} on the chart",
+                  onchange: "this.previousElementSibling.disabled = this.checked; document.getElementById('treemap_form').requestSubmit()" %>
+          </td>
           <td class="border border-blue-300 px-3 py-2"><%= tile[:name] %></td>
-          <td class="border border-blue-300 px-3 py-2 text-right"><%= number_to_currency(tile[:value]) %></td>
+          <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(tile[:value]) %></td>
         </tr>
       <% end %>
+      <tr class="font-bold">
+        <td class="border border-blue-300 px-3 py-2"></td>
+        <td class="border border-blue-300 px-3 py-2">Total shown</td>
+        <td class="border border-blue-300 px-3 py-2 text-right tabular-nums"><%= number_to_currency(@tiles.sum { |tile| tile[:value] }) %></td>
+      </tr>
     </tbody>
   </table>
 <% else %>

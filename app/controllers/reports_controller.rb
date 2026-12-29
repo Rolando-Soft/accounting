@@ -150,13 +150,17 @@ class ReportsController < ApplicationController
     from, to = view_filter_range(@view_filter, through: @end_date)
 
     accounts = Account.where(account_type: "expense").postable.includes(entries: :journal_transaction)
-    @tiles = accounts.filter_map do |account|
+    # Every expense with activity in the range is listed under the chart;
+    # the ones whose box is unticked (exclude_ids) are left off the chart.
+    @all_tiles = accounts.filter_map do |account|
       total = account.entries.sum do |entry|
         date = entry.journal_transaction.date
         from.nil? || date.between?(from, to) ? entry.signed_amount : 0
       end
-      { name: account.name, value: total } if total.positive?
+      { id: account.id, name: account.name, value: total } if total.positive?
     end.sort_by { |tile| -tile[:value] }
+    @excluded_ids = Array(params[:exclude_ids]).map(&:to_i).to_set
+    @tiles = @all_tiles.reject { |tile| @excluded_ids.include?(tile[:id]) }
   end
 
   # Where money came from and where it went, as a Sankey diagram: each
