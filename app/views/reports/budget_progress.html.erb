@@ -1,5 +1,5 @@
 <% content_for :title, "Budget Progress" %>
-<h1 class="text-2xl font-bold mb-2">Budget Progress</h1>
+<%= render "reports/title", title: "Budget Progress", margin: "mb-2" %>
 <p class="text-sm text-gray-500 mb-6"><%= @year %> is <%= @year_elapsed_percent %>% elapsed. Bars show actual so far as a share of the full-year budget.</p>
 
 <%= render "reports/budget_filters", url: budget_progress_path %>

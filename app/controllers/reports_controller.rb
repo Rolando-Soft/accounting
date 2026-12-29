@@ -14,6 +14,7 @@ class ReportsController < ApplicationController
     @dates = period_end_dates(@as_of, @periods)
     @trees = account_trees(%w[asset liability equity])
     @columns = @dates.map { |date| balance_sheet_column(date) }
+    send_xlsx(ReportExport::BalanceSheet.sheet(columns: @columns, trees: @trees, show_children: @show_children, hide_zero: @hide_zero_balances, workspace: Current.workspace)) if request.format.xlsx?
   end
 
   # Same as_of/periods mechanism as Balance Sheet (it's point-in-time too),
@@ -33,6 +34,7 @@ class ReportsController < ApplicationController
     @root_ids = selected_root_ids(@selected_ids, @all_accounts)
     @trees = account_trees(CUSTOM_BALANCE_REPORT_TYPES).transform_values { |rows| rows.select { |row| @expanded_ids.include?(row[:account].id) } }
     @columns = @dates.map { |date| custom_balance_report_column(date) }
+    send_xlsx(ReportExport::CustomBalanceReport.sheet(columns: @columns, trees: @trees, root_ids: @root_ids, hide_zero: @hide_zero_balances, workspace: Current.workspace)) if request.format.xlsx?
   end
 
   # One column per calendar month in the selected date range (see
@@ -43,6 +45,7 @@ class ReportsController < ApplicationController
     load_date_range
     @trees = account_trees(%w[income expense])
     @columns = @date_range[:columns].map { |from, to, label| income_statement_column(from, to).merge(label: label) }
+    send_xlsx(ReportExport::IncomeStatement.sheet(columns: @columns, trees: @trees, show_children: @show_children, hide_zero: @hide_zero_balances, workspace: Current.workspace)) if request.format.xlsx?
   end
 
   # Direct method: cash accounts are the asset accounts, and every other
@@ -56,6 +59,7 @@ class ReportsController < ApplicationController
     @hide_zero_balances = params[:hide_zero_balances] != "0"
     load_date_range
     @columns = @date_range[:columns].map { |from, to, label| cash_flow_column(from, to).merge(label: label) }
+    send_xlsx(ReportExport::CashFlowStatement.sheet(columns: @columns, hide_zero: @hide_zero_balances, workspace: Current.workspace)) if request.format.xlsx?
   end
 
   CASH_FLOW_CATEGORY_LABELS = { "operating" => "Operating", "investing" => "Investing", "financing" => "Financing" }.freeze
@@ -309,6 +313,11 @@ class ReportsController < ApplicationController
       actual: actuals.transform_values { |by_month| months.sum { |key| by_month.fetch(key, 0) } }
     )
     @includes_current_month = columns.any? { |from, _to, _label| from == Date.current.beginning_of_month }
+    send_xlsx(ReportExport::BudgetReports.vs_actual(
+      sections: @sections, show_children: @show_children, hide_zero: @hide_zero_balances, workspace: Current.workspace,
+      range_text: "#{columns.first[0].strftime('%b %-d, %Y')} – #{columns.last[1].strftime('%b %-d, %Y')}",
+      year_stem: "#{columns.first[0].strftime('%Y-%m')}_to_#{columns.last[1].strftime('%Y-%m')}"
+    )) if request.format.xlsx?
   end
 
   # A full year's budget against what's been spent/earned so far this year,
@@ -324,6 +333,7 @@ class ReportsController < ApplicationController
       actual: actuals.transform_values { |by_month| by_month.values.sum }
     )
     @year_elapsed_percent = year_elapsed_percent(@year)
+    send_xlsx(ReportExport::BudgetReports.progress(sections: @sections, show_children: @show_children, hide_zero: @hide_zero_balances, year: @year, workspace: Current.workspace)) if request.format.xlsx?
   end
 
   # Projects each account's year-end total: completed months at actual, the
@@ -347,9 +357,15 @@ class ReportsController < ApplicationController
       to_date: to_date,
       projected: projected
     )
+    send_xlsx(ReportExport::BudgetReports.forecast(sections: @sections, show_children: @show_children, hide_zero: @hide_zero_balances, year: @year, workspace: Current.workspace)) if request.format.xlsx?
   end
 
   private
+
+  # Sends a ReportExport::Sheet as an Excel download.
+  def send_xlsx(sheet)
+    send_data ReportExport::XlsxWriter.render(sheet), filename: sheet.filename, type: Mime[:xlsx], disposition: "attachment"
+  end
 
   def load_budget_year
     @year = (params[:year].presence || Date.current.year).to_i.clamp(2000, 2100)

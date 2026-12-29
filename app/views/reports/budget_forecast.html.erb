@@ -1,5 +1,5 @@
 <% content_for :title, "Budget Forecast" %>
-<h1 class="text-2xl font-bold mb-2">Budget Forecast</h1>
+<%= render "reports/title", title: "Budget Forecast", margin: "mb-2" %>
 <p class="text-sm text-gray-500 mb-6">Projected year-end: completed months at actual; the current and later months at the larger of actual and budget.</p>
 
 <%= render "reports/budget_filters", url: budget_forecast_path %>

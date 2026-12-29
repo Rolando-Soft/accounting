@@ -34,6 +34,8 @@ Double-entry: every `JournalTransaction` has 2+ `Entry` rows, each `debit` or `c
 
 When adding a new report, check which of these two patterns actually fits before inventing a third.
 
+**Excel export** (`ReportExport`, `app/services/report_export/`, `ReportsController#send_xlsx`): the columnar reports (Balance Sheet, Custom Balance, Income Statement, Cash Flow, Budget vs. Actual/Progress/Forecast) answer `.xlsx` through `request.format.xlsx?` at the end of their action — reusing the numbers/filters the action already computed, never a second calculation. Each report module builds a plain `ReportExport::Sheet` (rows of cells; a formula cell carries its cached value plus a block that builds the formula) and `XlsxWriter` (the `write_xlsx` gem) turns it into bytes, so a CSV writer can reuse the sheets later. Totals/parents/net/variance are live Excel formulas (`Tree.emit` only uses a parent =SUM(children) when it matches the rolled-up value). Labels go through `write_string` so a name starting with `=` can't become a formula. The "Export to Excel" button is `reports/_title.html.erb`; a new exportable report needs a sheet module, a `send_xlsx` line in its action, that partial, and a test in `test/controllers/report_exports_test.rb` (which reads files back with `test/support/xlsx_reader.rb`). Not yet exported: ledgers, project reports, diagrams, Income/Expense Comparison.
+
 ## UI style guide
 
 Established over several rounds of restyling the register and journal transaction form — apply these to any new screen rather than inventing a fresh treatment:

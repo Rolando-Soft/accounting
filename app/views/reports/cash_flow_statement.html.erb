@@ -1,5 +1,5 @@
 <% content_for :title, "Cash Flow Statement" %>
-<h1 class="text-2xl font-bold mb-6">Cash Flow Statement</h1>
+<%= render "reports/title", title: "Cash Flow Statement", margin: "mb-6" %>
 
 <%= form_with url: cash_flow_statement_path, method: :get, class: "mb-6 flex flex-wrap items-center gap-4" do |form| %>
   <%= render "reports/date_range_picker", form: form, date_range: @date_range, shift: @shift, custom_start: @custom_start, custom_end: @custom_end %>

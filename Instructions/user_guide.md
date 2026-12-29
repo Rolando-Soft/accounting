@@ -243,6 +243,8 @@ The **Reports** page (and the matching nav bar dropdown) is a directory of every
 
 All reports respect your currently active workspace (§7) — they never mix data across workspaces.
 
+The tabular reports — Balance Sheet, Custom Balance Report, Income Statement, Cash Flow Statement and the three Budget reports — have an **Export to Excel** button at the top right (§6.4).
+
 ### 6.1 The shared date-range picker
 
 The Income Statement, Cash Flow Statement, Account Ledger, Project Profitability, and Project Ledger all share one date-range control: a label showing the current range (e.g. "Sep 2026 – Nov 2026") flanked by **‹** / **›** arrows that slide the whole window back or forward one month. Click the label to open a dropdown of presets:
@@ -305,6 +307,17 @@ What to know:
 - **Reachability.** The server runs wherever the app runs. Claude Desktop and Claude Code can reach it on your own machine (`http://localhost:3000/mcp`); claude.ai needs the app deployed at a public HTTPS address.
 
 The tools Claude can use: workspace summary, chart of accounts with balances, balance sheet, income statement, cash flow, account ledger, transaction search, budget vs. actual with a year-end projection, and projects with their profit and loss. Figures come from the same rules as the Reports in §6.
+
+### 6.4 Exporting a report to Excel
+
+Click **Export to Excel** at the top right of the Balance Sheet, Custom Balance Report, Income Statement, Cash Flow Statement, Budget vs. Actual, Budget Progress or Budget Forecast. You get an `.xlsx` file of exactly what's on screen — it uses the date range, *Show child accounts*, *Hide zero-balance accounts* and the other filters you currently have set, so change those first. Nothing is saved on the server; it's a plain download named after the report, the range and the workspace (e.g. `income-statement_2026-01_to_2026-12_personal.xlsx`).
+
+In the spreadsheet:
+- **Numbers are real numbers**, formatted with thousands separators and red negatives, so you can sort, filter and chart them.
+- **Totals are live formulas.** A parent account is the sum of its child rows, a *Total* row sums its section, the Total column sums the months, and Net Income, variances, percentages and the Balanced/Reconciled status are all calculated — edit a figure and everything that depends on it updates.
+- Child accounts are indented, parents and totals are bold, and the header row and account column stay frozen as you scroll.
+- If you hide child accounts, a parent is a plain number (there are no child rows to add up).
+- The treemap and flow diagrams, the Income/Expense Comparison chart and the ledger reports aren't exported yet.
 
 ---
 

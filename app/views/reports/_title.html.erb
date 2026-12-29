@@ -1,0 +1,8 @@
+<%# Report heading with an "Export to Excel" button for the same report, same filters. %>
+<% margin = local_assigns.fetch(:margin, "mb-6") %>
+<div class="flex items-start justify-between gap-4 <%= margin %>">
+  <h1 class="text-2xl font-bold"><%= title %></h1>
+  <%= link_to "Export to Excel", url_for(request.query_parameters.merge(format: :xlsx, only_path: true)),
+        class: "border border-gray-300 text-gray-700 px-3 py-1.5 rounded hover:bg-gray-50 whitespace-nowrap",
+        title: "Download this report, with the current filters, as an Excel file" %>
+</div>

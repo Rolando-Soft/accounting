@@ -181,6 +181,7 @@ GEM
       net-protocol
     net-ssh (7.3.0)
     nio4r (2.7.4)
+    nkf (0.3.0)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-musl)
@@ -383,6 +384,9 @@ GEM
       base64
       websocket-extensions (>= 0.1.0)
     websocket-extensions (0.1.5)
+    write_xlsx (1.16.0)
+      nkf
+      rubyzip (>= 2.4.0, < 4.0)
     xpath (3.2.0)
       nokogiri (~> 1.8)
     zeitwerk (2.7.3)
@@ -427,6 +431,7 @@ DEPENDENCIES
   turbo-rails
   tzinfo-data
   web-console
+  write_xlsx (~> 1.16)
 
 BUNDLED WITH
    2.6.3
