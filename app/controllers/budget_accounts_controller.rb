@@ -1,8 +1,14 @@
-# One screen to choose which asset and liability accounts a budget can hold
-# lines for (Account#budgeted). Income and expense accounts are always
-# budgetable, so they aren't listed.
+# One screen to choose which accounts a budget can hold lines for
+# (Account#budgeted): income, expense, liability and asset leaf accounts.
+# Equity accounts aren't budgetable, so they aren't listed.
 class BudgetAccountsController < ApplicationController
-  TYPES = %w[asset liability].freeze
+  TYPES = Budget::BUDGETABLE_TYPES
+  HEADINGS = {
+    "income" => "Income",
+    "expense" => "Expenses",
+    "liability" => "Liabilities — debt payments",
+    "asset" => "Assets — savings & transfers"
+  }.freeze
 
   def index
     leaves = Account.postable.where(account_type: TYPES).to_a

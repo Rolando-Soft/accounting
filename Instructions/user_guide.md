@@ -33,7 +33,7 @@ Once signed in, a dark navigation bar runs across the top of every page:
 | **Projects** | Your list of projects, for tagging activity across accounts (see §3) |
 | **Journal Trans** | The Journal Transactions page: a flat list of every transaction, with its own entry form |
 | **Templates** | Saved, repeatable journal entries you can start a new transaction from (see §4.5) |
-| **Budgets** ▾ | A dropdown: **Budget entry** (one budget per year of planned monthly amounts) and **Budget accounts** (which asset and liability accounts a budget can hold) — see §6.2 |
+| **Budgets** ▾ | A dropdown: **Budget entry** (one budget per year of planned monthly amounts) and **Budget accounts** (which accounts a budget can hold) — see §6.2 |
 | **Reports** | Balance sheet, income statement, cash flow, project reports, and more — opens as a dropdown menu so you can jump straight to a specific report |
 | **Workspaces** | Switching between, and managing, separate sets of books |
 | **Users** | Admins only — inviting other people and setting their workspace limits (see §8) |
@@ -260,7 +260,7 @@ On the three reports that show one column per month (Income Statement, Cash Flow
 
 The **Budgets** link in the nav bar lists one budget per calendar year. **New budget** asks for a year; if the previous year has a budget, a checkbox starts the new one from its monthly amounts (carry them over, then edit).
 
-**Choosing budget accounts.** Under **Budgets ▾ → Budget accounts**, tick the asset and liability accounts you want to budget, all in one list (parents are headings, children are tickable). Income and expense accounts are always available. Unticking an account hides it from the grid for new entries but keeps any amounts already budgeted, and it still shows in the reports.
+**Choosing budget accounts.** Under **Budgets ▾ → Budget accounts**, tick the accounts you want in your budget — income, expense, liability and asset accounts, all in one list grouped by type (parents are headings, children are tickable). Only ticked accounts appear on the grid. New income and expense accounts start ticked; new asset and liability accounts start unticked. Equity accounts can't be budgeted. Unticking an account hides it from the grid for new entries but keeps any amounts already budgeted. The reports still show any income or expense account that has activity, with a $0 budget, whether or not it's ticked.
 
 **The grid.** Each row is an account, each column a month. Type a planned amount (blank = unbudgeted) and press **Save budget**. **Fill** copies January's amount across all twelve months. Only leaf accounts appear; parent accounts roll up their children in the reports. Inactive accounts appear only if they already have a budget.
 - **Income** and **Expense** accounts: the planned total for the month.

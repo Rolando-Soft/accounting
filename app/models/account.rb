@@ -61,12 +61,10 @@ class Account < ApplicationRecord
   # being picked for something new.
   scope :active, -> { where(active: true) }
 
-  # Accounts a budget can hold a line for: every income/expense leaf, plus
-  # any asset or liability leaf opted in via `budgeted` (chosen on the
-  # Budget accounts screen — savings, loans, credit cards, ...).
-  scope :budgetable, -> {
-    postable.where("accounts.account_type IN (?) OR accounts.budgeted = ?", account_types.values_at("income", "expense"), true)
-  }
+  # Accounts a budget can hold a line for: any income, expense, asset or
+  # liability leaf opted in via `budgeted` (chosen on the Budget accounts
+  # screen — salary, groceries, savings, loans, credit cards, ...).
+  scope :budgetable, -> { postable.where(budgeted: true) }
 
   # The accounts the Cash Flow Statement treats as cash itself (vs. an asset
   # whose cash_flow_category tracks its own cash effect, e.g. investments or
@@ -133,13 +131,16 @@ class Account < ApplicationRecord
   validate :parent_must_be_flagged_as_parent
   validate :cash_category_only_for_asset_accounts
   validate :cannot_be_parent_with_entries
-  validate :budgeted_only_for_asset_or_liability
+  validate :budgeted_not_for_equity
+
+  # Income and expense accounts have always been in the budget grid, so a
+  # new one starts ticked; asset/liability accounts (checking, equipment, ...)
+  # start unticked and are opted in on the Budget accounts screen.
+  before_create { self.budgeted = true if (income? || expense?) && !budgeted_changed? }
 
   private
-  def budgeted_only_for_asset_or_liability
-    if budgeted? && !(asset? || liability?)
-      errors.add(:budgeted, "can only be set on an Asset or Liability account (income and expense accounts are always budgetable)")
-    end
+  def budgeted_not_for_equity
+    errors.add(:budgeted, "can't be set on an Equity account") if budgeted? && equity?
   end
 
   def cash_category_only_for_asset_accounts

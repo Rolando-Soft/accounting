@@ -33,8 +33,22 @@ class BudgetTest < ActiveSupport::TestCase
     assert_equal [ @asset.id, @card.id ].sort, @budget.lines.reload.pluck(:account_id).sort
   end
 
-  test "budgeted can't be set on income or expense accounts" do
-    assert_not Account.new(name: "X", account_type: :expense, cash_flow_category: :operating, budgeted: true).valid?
+  test "budgeted can't be set on equity accounts" do
+    assert_not Account.new(name: "X", account_type: :equity, cash_flow_category: :financing, budgeted: true).valid?
+  end
+
+  test "new income and expense accounts start budgeted, assets and liabilities don't" do
+    assert Account.create!(name: "Rent", account_type: :expense, cash_flow_category: :operating).budgeted?
+    assert Account.create!(name: "Bonus", account_type: :income, cash_flow_category: :operating).budgeted?
+    assert_not Account.create!(name: "Car Loan", account_type: :liability, cash_flow_category: :financing).budgeted?
+    assert_not @asset.budgeted?
+  end
+
+  test "an unticked expense account can't take amounts and drops out of the grid" do
+    @expense.update!(budgeted: false)
+    assert_not_includes @budget.accounts_for_grid, @expense
+    @budget.save_amounts(@expense.id.to_s => { "1" => "100" })
+    assert_equal 0, @budget.lines.count
   end
 
   test "an account unticked after budgeting keeps its lines and stays in the grid" do

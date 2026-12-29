@@ -2,16 +2,17 @@
 <% content_for :title, "Budget accounts" %>
 <h1 class="text-2xl font-bold mb-2">Budget accounts</h1>
 <p class="text-sm text-gray-500 mb-6 max-w-3xl">
-  Tick the asset and liability accounts you want to budget. Income and expense accounts are always available.
+  Tick the accounts you want in your budget — any income, expense, liability or asset account. Only ticked accounts appear on the budget entry grid.
+  A ticked <strong>income</strong> or <strong>expense</strong> account is budgeted as a planned total for the month.
   A ticked <strong>liability</strong> (credit card, loan) is budgeted as planned <em>payments</em>.
   A ticked <strong>asset</strong> (savings or any other) is budgeted as planned <em>deposits</em> — withdrawals never reduce what counts.
-  Both are money out in the budget. Unticking an account keeps its existing budget amounts and reports, but hides it from the budget grid for new entries.
+  Liability payments and savings are money out in the budget. Unticking an account keeps its existing budget amounts, but hides it from the grid for new entries. The budget reports still show any income or expense account that has activity, with a $0 budget.
 </p>
 
 <%= form_with url: budget_accounts_path, method: :patch, class: "mb-6 max-w-3xl" do |form| %>
   <%= hidden_field_tag "budgeted_ids[]", "", id: nil %>
   <% BudgetAccountsController::TYPES.each do |type| %>
-    <h2 class="text-lg font-bold mb-2"><%= type == "asset" ? "Assets — savings & transfers" : "Liabilities — debt payments" %></h2>
+    <h2 class="text-lg font-bold mb-2"><%= BudgetAccountsController::HEADINGS[type] %></h2>
     <% if @rows[type].empty? %>
       <p class="text-gray-500 mb-6">No <%= type %> accounts yet.</p>
     <% else %>
