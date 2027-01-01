@@ -28,13 +28,13 @@
     <div class="flex items-center gap-4 mb-6">
       <div class="flex items-center gap-2">
         <%= form.label :as_of, "As of", class: "text-sm font-medium text-gray-500" %>
-        <%= form.date_field :as_of, value: @as_of, class: "border rounded px-3 py-2" %>
+        <%= form.date_field :as_of, value: @as_of, class: "border rounded px-3 py-2", onchange: "this.form.requestSubmit()" %>
       </div>
       <div class="flex items-center gap-2">
         <%= form.label :periods, "Compare", class: "text-sm font-medium text-gray-500" %>
         <%= form.select :periods,
               [["Single month", 1], ["Last 2 months", 2], ["Last 3 months", 3]],
-              { selected: @periods }, class: "border rounded px-2 py-1" %>
+              { selected: @periods }, class: "border rounded px-2 py-1", onchange: "this.form.requestSubmit()" %>
       </div>
       <label class="flex items-center gap-2 text-sm font-medium text-gray-500">
         <%= form.check_box :hide_zero_balances, { checked: @hide_zero_balances, onchange: "this.form.requestSubmit()" }, "1", "0" %>
